@@ -86,6 +86,8 @@ Keep every numeric value and its unit on one line. Use `&nbsp;`, such as `47.33&
 
 Keep every bullet and numbered list left aligned. Do not center list text or use centered lists as a layout device.
 
+On global error evaluation pages, highlight the value closest to `1` in each ANEES/NRC column and the minimum value in each RMS column. Never highlight an entire row or column unless every cell independently satisfies that column's rule.
+
 ## Pointer Navigation
 
 Keep the copied root `global-bottom.vue` in every new deck. It supplements
