@@ -239,7 +239,7 @@ subtitle: 用一句明确结论概括一致性与绝对导航精度
     <h2>状态组 ANEES / NRC</h2>
     <table class="flat-table">
       <thead>
-        <tr><th>路径</th><th>位置</th><th>速度</th><th>姿态</th><th>NRC</th></tr>
+        <tr><th>路径</th><th>位置 ANEES</th><th>速度 ANEES</th><th>姿态 ANEES</th><th>NRC</th></tr>
       </thead>
       <tbody>
         <tr><td><strong>路径 1</strong></td><td>填写</td><td>填写</td><td>填写</td><td>填写</td></tr>
