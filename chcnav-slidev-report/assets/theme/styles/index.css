@@ -1147,6 +1147,7 @@
 .global-error-panel .flat-table th,
 .global-error-panel .flat-table td {
   padding: 5px 8px;
+  text-align: left;
   white-space: nowrap;
 }
 
