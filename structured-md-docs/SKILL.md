@@ -13,6 +13,7 @@ metadata:
 - [Workflow](#workflow)
 - [Placement and splitting](#placement-and-splitting)
 - [Evidence and preservation](#evidence-and-preservation)
+- [Previewable images](#previewable-images)
 - [Document types](#document-types)
 - [Project documentation](#project-documentation)
 - [Validation](#validation)
@@ -91,6 +92,24 @@ substantive section, merging scattered material, or splitting a document.
 - Match the language of the user and the existing document. For Chinese technical
   writing, use direct statements and concrete evidence; avoid decorative headings,
   inflated conclusions, and generic summary language.
+
+## Previewable images
+
+When generated Markdown accompanies figures, screenshots, diagrams, or other rendered
+evidence, embed the most useful images directly in the relevant section with Markdown
+image syntax instead of listing only their file paths.
+
+- For a local report intended for Codex or ChatGPT preview, use a verified absolute
+  filesystem image path when the renderer requires it.
+- For tracked project documentation, use a repository-relative image path.
+- Prefer renderer-compatible PNG, JPEG, or SVG files. If the primary artifact is a
+  non-previewable format such as `.fig`, also generate and embed a PNG or SVG preview.
+- Use informative alt text and place each image next to the claim or evidence it
+  supports.
+- Embed representative evidence, not every generated figure. Do not create a decorative
+  gallery or use images as a substitute for required text, tables, and source paths.
+- Verify that each referenced image exists and that its path resolves in the intended
+  preview environment.
 
 ## Document types
 

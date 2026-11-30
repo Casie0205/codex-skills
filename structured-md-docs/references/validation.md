@@ -46,6 +46,8 @@ After the automated audit, confirm manually:
 - duplicate sections have been merged into a canonical location;
 - unrelated material has not been hidden inside an existing topic;
 - a split, if used, has a clear boundary and updated navigation.
+- useful figures are embedded inline with renderer-compatible paths and informative
+  alt text instead of appearing only as file-path text.
 
 ## 3. Evidence review
 
@@ -71,6 +73,8 @@ Check:
 - split documents point to each other;
 - old locations retain a useful pointer;
 - local paths use the project's existing convention.
+- image paths resolve in the intended preview environment, and non-previewable source
+  formats have a PNG or SVG preview when appropriate.
 
 ## 5. Final report
 
