@@ -42,8 +42,10 @@ separate files.
    `add_subplot_legend`.
 6. Call `save_figure(fig, output_base)`. It fits the left margin to the measured
    label width and writes one SVG plus one PNG.
-7. Verify before reporting success (spec §9). A missing-glyph or font-fallback
-   warning is a failure, not a cosmetic note.
+7. Verify before reporting success (spec §8). Run
+   `scripts/check_ylabel_alignment.py` after changing `figure_core.py`, and run
+   your own script with `-W error::UserWarning`: a missing-glyph or
+   font-fallback warning is a failure, not a cosmetic note.
 
 Do not add a figure-level title. Put units in the axis labels; the file name
 identifies the figure.
@@ -61,20 +63,16 @@ identifies the figure.
 
 ## Invariants
 
-These are the rules that must never drift. Numeric values live only in
-[references/figure-spec.md](references/figure-spec.md).
+These never drift, and the detailed form of each lives in
+[references/figure-spec.md](references/figure-spec.md):
 
-- Width is fixed at 140 mm. Never use `tight_layout()` or
-  `bbox_inches="tight"`.
-- Panels stack vertically by default and each carries only an `(a)`, `(b)`, `(c)`
-  label at its upper-left corner.
-- No figure-level titles and no panel titles.
-- Every y-axis label states its unit, for example `位置 (m)`.
-- Legends stay outside the axes, are the topmost element, and are Chinese by
-  default. Units, special symbols, and untranslated model or product names are
-  the only Latin exceptions.
-- Chinese uses SimSun; Latin text, numbers, and panel labels use Times New Roman.
-- Output is one SVG and one PNG per figure at the fixed width.
+- Width stays 140 mm; nothing may tighten the bounding box.
+- One figure answers one visual question.
+- Panels carry only an `(a)`, `(b)`, `(c)` letter; no figure or panel titles.
+- Every y-axis label states its unit.
+- Legends sit outside the axes, above the plot, in Chinese by default.
+- Typography follows spec §4: SimSun for Chinese, Times New Roman for Latin.
+- Output is one SVG plus one PNG per figure.
 
 ## Resources
 
@@ -85,6 +83,6 @@ These are the rules that must never drift. Numeric values live only in
 - `scripts/figure_core.py`: the only implementation of style, layout, legends,
   margin fitting, and export.
 - `scripts/plotting_template.py`: runnable template covering both legend modes.
-- `scripts/check_ylabel_alignment.py`: regression check for width, y-label
-  centering, legend clearance, and excess whitespace. Run it after changing
-  `figure_core.py`.
+- `scripts/check_ylabel_alignment.py`: regression check for output width,
+  y-label geometry and units, panel letters, legend clearance, margins, and
+  missing-glyph warnings across three layouts.
