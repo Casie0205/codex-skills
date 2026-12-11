@@ -1,0 +1,4 @@
+interface:
+  display_name: "git - Bounded Git Push"
+  short_description: "Push to GitHub when a gateway caps the request body near 10 KiB"
+  default_prompt: "Use $bounded-git-push to diagnose a failing GitHub push and push the commits one request at a time."
