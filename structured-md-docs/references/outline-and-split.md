@@ -74,7 +74,8 @@ Choose one placement before editing:
 | A new section would make the current document serve two unrelated purposes | Recommend a split |
 
 Placement is not determined by the bottom of the file or the most recent edit. Search
-the heading tree for the existing topic first.
+the heading tree for the existing topic first. The "ask before splitting" policy is
+stated in [SKILL.md](../SKILL.md#placement-and-splitting).
 
 ## 4. Structural recalculation
 
@@ -104,11 +105,6 @@ Recommend a split when:
 - one section has become a reusable reference while another remains chronological;
 - keeping the material together creates duplicated explanations or unstable links.
 
-Before creating a separate document, ask the author unless the author already requested
-the split. This includes related material that introduces an independent workflow,
-reader, or maintenance lifecycle. State the proposed title, purpose, and boundary in one
-short question.
-
 When splitting:
 
 1. Define the new document's single purpose and title.
@@ -131,8 +127,11 @@ existing index disagree about where the canonical content lives.
 - Keep unique evidence, limitations, and history from each source.
 - Preserve the source location when chronology or provenance matters.
 - Use relative links inside a project unless an absolute path is required.
-- Link to a canonical section instead of copying the same instructions again.
 - When replacing a section with a pointer, state what moved and where.
+
+The canonical-location and inbound-link policies are stated in
+[SKILL.md](../SKILL.md#placement-and-splitting) and
+[project-structure.md](project-structure.md#4-cross-links-and-canonical-locations).
 
 ## 7. Anti-patterns
 

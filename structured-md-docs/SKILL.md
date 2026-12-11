@@ -33,13 +33,14 @@ or should become a separate document.
 Every maintained document must have a table of contents:
 
 - Put a table of contents immediately after the title and any short metadata or status
-  block.
-- Put it before the first introductory content paragraph.
-- Link every top-level content section. Include lower-level sections when they help
+  block, and before the first introductory content paragraph.
+- Link every top-level content section; include lower-level sections when they help
   navigation.
-- Update the table of contents whenever headings are added, removed, renamed, moved,
-  or split into another document.
-- Keep the table of contents synchronized with the actual heading anchors.
+- Keep the table of contents synchronized with the actual heading anchors. Update it
+  whenever headings are added, removed, renamed, moved, or split into another document.
+
+The exact placement and formatting rules (line limits, metadata block, anchor wording)
+are specified in [references/outline-and-split.md](references/outline-and-split.md).
 
 Auto-generated or disposable scratch documents may skip the table of contents. Do not
 manually maintain generated documents; edit their source instead.
@@ -53,26 +54,27 @@ manually maintain generated documents; edit their source instead.
    Read only files relevant to the task.
 3. Record the existing title hierarchy, table of contents, section scope, links, and
    document status before editing.
-4. Build a short placement decision: existing subsection, new subsection, structural
-   reorganization, or separate document.
+4. Build a short placement decision (see [Placement and splitting](#placement-and-splitting)).
 5. Edit with the smallest change that keeps one subject in one canonical location.
 6. Update the table of contents, cross-links, and the nearest index when the project
-   uses one before validation.
-7. Run the audit script from [scripts/audit_markdown.py](scripts/audit_markdown.py).
+   uses one, before validation.
+7. Run the audit script (see [Validation](#validation)).
 8. Review the result manually for factual accuracy, structural fit, and unsupported
    claims.
 
 ## Placement and splitting
 
-Use [references/outline-and-split.md](references/outline-and-split.md) before adding a
-substantive section, merging scattered material, or splitting a document.
+Use [references/outline-and-split.md](references/outline-and-split.md) for the placement
+decision table, the structural-recalculation triggers, and the anti-pattern list.
+
+The placement policy, stated once here:
 
 - Put new content in the existing section that answers the same question.
-- Reorganize when the current hierarchy no longer makes the document easy to navigate.
-- Keep one canonical copy of a fact, procedure, or decision. Link to it from related
+- Keep one canonical copy of a fact, procedure, or decision; link to it from related
   sections instead of repeating it.
-- If the new material has little meaningful connection to the current document, ask
-  the author whether to create a new document.
+- Reorganize when the current hierarchy no longer makes the document easy to navigate.
+- If the new material has little meaningful connection to the current document, ask the
+  author whether to create a new document.
 - If the content is related but would give the document a second reader goal,
   maintenance lifecycle, or independent workflow, recommend a split and ask before
   creating the new document unless the author already requested that split.

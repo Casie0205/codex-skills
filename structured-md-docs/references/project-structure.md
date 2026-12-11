@@ -62,9 +62,10 @@ Do not list empty or planned documents as if they already contain information.
 - Prefer a name that states the topic rather than the edit date.
 - Follow the project's existing date, language, and directory conventions.
 - Keep raw source records separate from synthesized conclusions.
-- Ask before creating a new document when the connection to existing content is weak,
-  or when the split would change the current document's reader goal or lifecycle.
 - Do not create a new file for a small subsection that fits an existing topic.
+
+Whether to create a new document at all follows the placement policy in
+[SKILL.md](../SKILL.md#placement-and-splitting).
 
 ## 4. Cross-links and canonical locations
 
@@ -94,7 +95,6 @@ For personal logs, temporary records, and project diaries:
 - keep the raw chronological record;
 - create synthesized summaries separately;
 - preserve source paths, dates, parameters, and open questions;
-- use a table of contents in every maintained document;
 - promote a recurring or independently useful topic into a dedicated document;
 - leave a link from the summary to the source record when traceability matters.
 

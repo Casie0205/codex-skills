@@ -45,7 +45,7 @@ After the automated audit, confirm manually:
 - the table of contents reflects the intended reading order, not the edit history;
 - duplicate sections have been merged into a canonical location;
 - unrelated material has not been hidden inside an existing topic;
-- a split, if used, has a clear boundary and updated navigation.
+- a split, if used, has a clear boundary and updated navigation;
 - useful figures are embedded inline with renderer-compatible paths and informative
   alt text instead of appearing only as file-path text.
 
@@ -72,17 +72,12 @@ Check:
 - renamed headings have no stale anchors;
 - split documents point to each other;
 - old locations retain a useful pointer;
-- local paths use the project's existing convention.
+- local paths use the project's existing convention;
 - image paths resolve in the intended preview environment, and non-previewable source
   formats have a PNG or SVG preview when appropriate.
 
 ## 5. Final report
 
-Keep the report short:
-
-- files changed;
-- placement or split decision;
-- audit command and result;
-- unresolved evidence or structural decisions.
-
-Do not claim the document is complete when the underlying evidence is still pending.
+The final response format is defined in
+[SKILL.md](../SKILL.md#final-response). Keep the report short and do not claim the
+document is complete when the underlying evidence is still pending.

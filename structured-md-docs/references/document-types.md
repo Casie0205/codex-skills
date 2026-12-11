@@ -19,8 +19,9 @@ Choose the structure from the reader's task. Do not combine several document typ
 one file merely because they share a project.
 
 If the content serves more than one reader goal, keep the primary goal in the current
-document and recommend a linked document for the secondary material. Ask before creating
-that document unless the author already requested it.
+document and recommend a linked document for the secondary material. The decision of
+whether to create that document follows the placement policy in
+[SKILL.md](../SKILL.md#placement-and-splitting).
 
 ## 2. Technical note
 
@@ -157,11 +158,13 @@ reason needs substantial explanation.
 
 For a document that receives frequent additions:
 
-- maintain a table of contents from the start;
 - use stable, topic-specific headings;
 - re-evaluate placement before every substantive addition;
 - move or merge scattered fragments when a topic becomes clear;
 - separate chronological evidence from synthesized conclusions;
 - consider a split when a theme gains its own reader goal or maintenance lifecycle.
 
-Do not let the physical order of edits become the reading order.
+Do not let the physical order of edits become the reading order. The table-of-contents
+requirement and the placement policy are stated in
+[SKILL.md](../SKILL.md#core-rule) and
+[SKILL.md](../SKILL.md#placement-and-splitting).
