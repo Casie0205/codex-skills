@@ -15,6 +15,7 @@ cloud-computer code delivery.
 | Skill | Purpose |
 | --- | --- |
 | [`academic-report`](academic-report/SKILL.md) | Create and revise print-ready academic-style HTML progress reports with figures, tables, and A4 print output. |
+| [`bounded-git-push`](bounded-git-push/SKILL.md) | Push to GitHub through a gateway that caps the HTTP request body near 10 KiB: one commit per request, per-file rebuild of oversized commits, and tree-SHA proof that content is unchanged. |
 | [`cloud-code-delivery`](cloud-code-delivery/SKILL.md) | Run one bounded code-development task on an offline cloud computer with server-target build parity, shared-source coverage checks, real verification, Git commits, document-discrepancy reporting, and a cloud-side result bundle. |
 | [`cloud-dev-result-report`](cloud-dev-result-report/SKILL.md) | Generate a self-contained, screenshot-friendly HTML report from a verified cloud development result bundle. |
 | [`convert-word-equations-to-mathtype`](convert-word-equations-to-mathtype/SKILL.md) | Convert native Word OMML equations into editable inline MathType objects using a MathML-first workflow and preservation checks. |
