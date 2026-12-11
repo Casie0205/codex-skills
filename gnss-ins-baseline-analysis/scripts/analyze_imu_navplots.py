@@ -206,7 +206,6 @@ def plot_sensor(
     outputs = figure_core.save_figure(
         fig,
         output_base,
-        include_pickle=True,
     )
     figure_core.plt.close(fig)
     return outputs
