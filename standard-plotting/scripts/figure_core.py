@@ -1,8 +1,12 @@
-"""Shared Matplotlib layout primitives for reusable figure workflows."""
+"""Shared Matplotlib layout primitives for reusable figure workflows.
+
+The single source of truth for figure width, typography, panels, legends,
+margins, and export. Downstream skills import this module through
+``standard_plot_bridge`` instead of keeping their own copy.
+"""
 
 from __future__ import annotations
 
-import pickle
 from pathlib import Path
 from typing import Literal
 
@@ -13,19 +17,28 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.lines import Line2D
-from matplotlib.text import Text
-
 
 MM_PER_INCH = 25.4
 A4_WIDTH_MM = 210.0
 FIGURE_WIDTH_IN = (A4_WIDTH_MM * 2.0 / 3.0) / MM_PER_INCH
+
 PANEL_HEIGHT_IN = 1.62
 TOP_MARGIN_IN = 0.45
 BOTTOM_MARGIN_IN = 0.42
 MIN_FIGURE_HEIGHT_IN = 3.2
 
+PANEL_GAP_IN = 0.30
+PANEL_GAP_IN_SUBPLOT_LEGEND = 0.34
+
+PROVISIONAL_LEFT = 0.10
+RIGHT_MARGIN = 0.985
+LEGEND_GAP_IN = 0.04
+LABEL_GAP_FRAC = 0.012
+WSPACE = 0.30
+
 
 def configure_style() -> None:
+    """Apply the shared publication typography."""
     plt.rcParams.update(
         {
             "font.family": ["Times New Roman", "SimSun"],
@@ -52,18 +65,37 @@ def create_figure(
     sharey: bool = False,
     legend_scope: Literal["figure", "subplot"] = "figure",
     panel_height_in: float = PANEL_HEIGHT_IN,
-    external_ylabels: bool = False,
 ) -> tuple[plt.Figure, np.ndarray]:
+    """Create a fixed-width figure with vertically stacked panels.
+
+    Every margin and the panel height are in inches. The vertical gap is
+    converted to Matplotlib's relative ``hspace`` so the rendered gap equals
+    ``PANEL_GAP_IN`` instead of being a fraction of the panel height.
+
+    The left margin starts at ``PROVISIONAL_LEFT``; :func:`save_figure` widens
+    it to the measured label width, so never hard-code it here.
+    """
     if nrows < 1 or ncols < 1:
         raise ValueError("nrows and ncols must be positive")
-    gap_in = 0.34 if legend_scope == "subplot" else 0.30
+    # Applying the style here removes an ordering footgun: a caller that forgets
+    # ``configure_style`` would silently render Chinese as missing-glyph boxes.
+    configure_style()
+
+    gap_in = (
+        PANEL_GAP_IN_SUBPLOT_LEGEND if legend_scope == "subplot" else PANEL_GAP_IN
+    )
     height_in = (
         TOP_MARGIN_IN
         + BOTTOM_MARGIN_IN
         + nrows * panel_height_in
-        + max(0, nrows - 1) * gap_in
+        + (nrows - 1) * gap_in
     )
     height_in = max(height_in, MIN_FIGURE_HEIGHT_IN)
+
+    usable_in = height_in - TOP_MARGIN_IN - BOTTOM_MARGIN_IN
+    fitted_panel_in = (usable_in - (nrows - 1) * gap_in) / nrows
+    hspace = gap_in / fitted_panel_in if nrows > 1 else 0.0
+
     fig, axes = plt.subplots(
         nrows=nrows,
         ncols=ncols,
@@ -72,17 +104,13 @@ def create_figure(
         sharey=sharey,
         squeeze=False,
     )
-    if external_ylabels:
-        left_margin = 0.17
-    else:
-        left_margin = 0.12 if ncols == 1 else 0.10
     fig.subplots_adjust(
-        left=left_margin,
-        right=0.985,
+        left=PROVISIONAL_LEFT,
+        right=RIGHT_MARGIN,
         bottom=BOTTOM_MARGIN_IN / height_in,
         top=1.0 - TOP_MARGIN_IN / height_in,
-        hspace=0.30,
-        wspace=0.30,
+        hspace=hspace,
+        wspace=WSPACE,
     )
     return fig, axes
 
@@ -94,6 +122,7 @@ def style_axis(
     ylabel: str | None = None,
     panel_letter: str | None = None,
 ) -> None:
+    """Apply ticks, grid, spines, labels, and the panel letter."""
     if xlabel:
         ax.set_xlabel(xlabel, labelpad=4)
     if ylabel:
@@ -125,6 +154,7 @@ def style_axis(
 
 
 def add_subplot_legend(ax: plt.Axes, legend_columns: int) -> None:
+    """Place one legend directly above a single panel."""
     handles, labels = ax.get_legend_handles_labels()
     if not handles:
         return
@@ -148,13 +178,21 @@ def add_shared_legend(
     *,
     legend_columns: int | None = None,
 ) -> None:
+    """Place one legend ``LEGEND_GAP_IN`` above the top axes frame.
+
+    The offset is converted from inches so tall multi-panel figures keep the
+    same visual gap instead of inheriting a fraction of the figure height.
+    """
     if not handles:
         return
     fig.legend(
         handles=handles,
         labels=labels,
         loc="lower center",
-        bbox_to_anchor=(0.5, fig.subplotpars.top + 0.012),
+        bbox_to_anchor=(
+            0.5,
+            fig.subplotpars.top + LEGEND_GAP_IN / fig.get_size_inches()[1],
+        ),
         ncol=min(legend_columns or len(handles), len(handles)),
         frameon=False,
         borderaxespad=0,
@@ -163,82 +201,39 @@ def add_shared_legend(
     )
 
 
-def add_aligned_ylabels(
-    fig: plt.Figure,
-    axes: np.ndarray,
-    labels: list[str],
-    *,
-    x_position: float | None = None,
-) -> list[Text]:
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-    text_artists: list[Text] = []
-    for ax, label in zip(np.ravel(axes), labels, strict=True):
-        position = ax.get_position()
-        y_center = position.y0 + 0.5 * position.height
-        if x_position is None:
-            tick_boxes = [
-                tick.get_window_extent(renderer)
-                for tick in ax.get_yticklabels()
-                if tick.get_visible() and tick.get_text().strip()
-            ]
-            offset_text = ax.yaxis.get_offset_text()
-            if offset_text.get_visible() and offset_text.get_text().strip():
-                tick_boxes.append(offset_text.get_window_extent(renderer))
-            if tick_boxes:
-                leftmost_px = min(box.x0 for box in tick_boxes)
-            else:
-                leftmost_px = ax.get_window_extent(renderer).x0 - 24.0
-            gap_px = 8.0
-            x = fig.transFigure.inverted().transform(
-                (leftmost_px - gap_px, 0.0)
-            )[0]
-        else:
-            x = x_position
-        text = fig.text(
-            x,
-            y_center,
-            label,
-            rotation=90,
-            ha="right",
-            va="center",
-            fontsize=9,
-        )
-        text_artists.append(text)
+def fit_left_margin(fig: plt.Figure) -> float:
+    """Widen the left margin to clear the leftmost rendered text.
 
-    # Matplotlib's anchor rotation mode does not center the rendered rotated bbox.
-    # Measure the actual text box and neutralise any residual vertical offset.
+    Measuring drawn artists beats a fixed fraction: the space actually needed
+    depends on tick-label width, scientific-notation offsets, and label length.
+    The margin never goes below ``PROVISIONAL_LEFT``.
+    """
     fig.canvas.draw()
     renderer = fig.canvas.get_renderer()
-    for ax, text in zip(np.ravel(axes), text_artists, strict=True):
-        axes_box = ax.get_window_extent(renderer)
-        target_y_px = axes_box.y0 + 0.5 * axes_box.height
-        text_box = text.get_window_extent(renderer)
-        text_center_px = text_box.y0 + 0.5 * text_box.height
-        delta_px = target_y_px - text_center_px
-        if abs(delta_px) > 1e-9:
-            x, y = text.get_position()
-            delta_fig_y = fig.transFigure.inverted().transform(
-                (0.0, delta_px)
-            )[1]
-            text.set_position((x, y + delta_fig_y))
+    width_px = fig.dpi * fig.get_size_inches()[0]
 
-    fig.canvas.draw()
-    renderer = fig.canvas.get_renderer()
-    for ax, text in zip(np.ravel(axes), text_artists, strict=True):
+    required = 0.0
+    for ax in np.ravel(fig.axes):
         axes_box = ax.get_window_extent(renderer)
-        text_box = text.get_window_extent(renderer)
-        delta_px = (
-            text_box.y0
-            + 0.5 * text_box.height
-            - axes_box.y0
-            - 0.5 * axes_box.height
+        leftmost = axes_box.x0
+        candidates = (
+            *ax.get_yticklabels(),
+            ax.yaxis.label,
+            ax.yaxis.get_offset_text(),
         )
-        if abs(delta_px) > 0.5:
-            raise RuntimeError(
-                f"y-axis label vertical center is off by {delta_px:.3f} px"
-            )
-    return text_artists
+        for artist in candidates:
+            if not artist.get_visible() or not artist.get_text().strip():
+                continue
+            box = artist.get_window_extent(renderer)
+            if box.width > 0:
+                leftmost = min(leftmost, box.x0)
+        required = max(required, (axes_box.x0 - leftmost) / width_px)
+
+    left = max(required + LABEL_GAP_FRAC, PROVISIONAL_LEFT)
+    if abs(left - fig.subplotpars.left) > 1e-4:
+        fig.subplots_adjust(left=left)
+        fig.canvas.draw()
+    return left
 
 
 def save_figure(
@@ -246,21 +241,18 @@ def save_figure(
     output_base: Path,
     *,
     dpi: int = 300,
-    include_pickle: bool = False,
 ) -> list[Path]:
+    """Write one SVG and one PNG at the fixed figure width.
+
+    ``bbox_inches`` stays ``None`` on purpose: a tight box would change width.
+    """
+    output_base = Path(output_base)
     output_base.parent.mkdir(parents=True, exist_ok=True)
-    outputs = []
-    for suffix, kwargs in (
-        (".png", {"dpi": dpi}),
-        (".svg", {}),
-    ):
+    fit_left_margin(fig)
+
+    outputs: list[Path] = []
+    for suffix, kwargs in ((".png", {"dpi": dpi}), (".svg", {})):
         path = output_base.with_suffix(suffix)
         fig.savefig(path, bbox_inches=None, pad_inches=0, **kwargs)
-        outputs.append(path)
-    if include_pickle:
-        path = output_base.with_suffix(".fig")
-        fig.set_visible(True)
-        with path.open("wb") as handle:
-            pickle.dump(fig, handle)
         outputs.append(path)
     return outputs
