@@ -314,7 +314,7 @@ def plot_horizontal_trajectory(
         [STATUS_DISPLAY[category] for category in categories],
         legend_columns=6,
     )
-    outputs = figure_core.save_figure(fig, output_base, include_pickle=True)
+    outputs = figure_core.save_figure(fig, output_base)
     figure_core.plt.close(fig)
     return outputs
 
@@ -347,7 +347,7 @@ def plot_position_time(
         [STATUS_DISPLAY[category] for category in categories],
         legend_columns=6,
     )
-    outputs = figure_core.save_figure(fig, output_base, include_pickle=True)
+    outputs = figure_core.save_figure(fig, output_base)
     figure_core.plt.close(fig)
     return outputs
 
@@ -394,7 +394,7 @@ def plot_error_time(
         [STATUS_DISPLAY[category] for category in categories],
         legend_columns=6,
     )
-    outputs = figure_core.save_figure(fig, output_base, include_pickle=True)
+    outputs = figure_core.save_figure(fig, output_base)
     figure_core.plt.close(fig)
     return outputs
 
