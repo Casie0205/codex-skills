@@ -38,6 +38,7 @@ cloud-computer code delivery.
 | [`starhub-mcp`](starhub-mcp/SKILL.md) | Operate CHC StarHub through MCP for connection reuse, device commands, raw saves, log inspection, and upgrade-state handling. |
 | [`structured-md-docs`](structured-md-docs/SKILL.md) | Create and maintain structure-first Markdown documentation with synchronized tables of contents, deliberate content placement, and document-splitting checks. |
 | [`yunxin-wiki`](yunxin-wiki/SKILL.md) | Search and read the authenticated internal Yunxin DokuWiki for company documentation, commands, message definitions, and technical references. |
+| [`zotero-library-maintenance`](zotero-library-maintenance/SKILL.md) | Audit Zotero collections and review duplicate merges. Writes require the separate local Codex Zotero Write API client and extension. See [setup and checks](zotero-library-maintenance/references/write-api.md). |
 
 Cloud-only skills, including `windows-cpp-build`, are maintained in
 <https://github.com/Casie0205/cloud-skills>. Do not add cloud-specific changes to this

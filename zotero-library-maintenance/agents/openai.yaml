@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zotero 文献库维护"
+  short_description: "安全整理 Zotero 文献集层级、唯一归属与重复条目"
+  default_prompt: "Use $zotero-library-maintenance to audit and safely reorganize my local Zotero library."
