@@ -1,6 +1,6 @@
 # Standard Plotting Specification
 
-> Status: active | Updated: 2026-12-11 | Target: CPython 3.11+ / Matplotlib 3.8+
+> Status: active | Updated: 2026-12-18 | Target: CPython 3.11+ / Matplotlib 3.8+ (optional Scilab 2024.1.0)
 >
 > This file is the single source of truth for every numeric limit. `SKILL.md`
 > states the rules; this file states the values; `scripts/figure_core.py` is the
@@ -40,6 +40,24 @@ import numpy as np
 
 `figure_core.configure_style()` 统一写入全部 `rcParams`，并由 `create_figure()`
 自动调用。不要在绘图脚本里另设字体或字号，否则会出现两套互相覆盖的样式。
+
+### 可选依赖：Scilab 交互图输出
+
+`save_figure()` 在 Matplotlib 的 SVG/PNG 之外，默认会同步生成一套 Scilab
+可交互图（见 §7 输出合约），需要本机安装 **Scilab 2024.1.0**（`WScilex-cli.exe`）。
+查找顺序：
+
+1. 环境变量 `SCILAB_BIN`、`SCILAB_EXE` 或 `STANDARD_PLOTTING_SCILAB_BIN` 指向的
+   `WScilex-cli.exe`；
+2. 默认安装路径 `C:\Program Files\scilab-2024.1.0\bin\WScilex-cli.exe`
+   （或 `Program Files (x86)`）；
+3. `PATH` 中的 `WScilex-cli`。
+
+开关优先级：`save_figure(..., scilab=True/False)` > 环境变量
+`STANDARD_PLOTTING_SCILAB=1/0` > 找到可执行文件即启用。Scilab 不可用且未显式
+`scilab=True` 时静默跳过，原 SVG/PNG 输出不受影响。Scilab 渲染失败会抛出
+`ScilabRenderError`（含退出码与日志尾部），显式 `scilab=True` 但找不到程序时
+抛出 `ScilabNotFoundError`。
 
 ## 3. 图形尺寸与边距
 
@@ -142,18 +160,30 @@ plt.rcParams["mathtext.fontset"] = "stix"
 
 ## 7. 输出合约
 
-每张图输出两个文件：
+每张图输出两个 Matplotlib 文件，并在 Scilab 可用时另附三个 Scilab 文件：
 
 ```text
 <output>\<figure_name>.svg
 <output>\<figure_name>.png
+<output>\<figure_name>.scilab.png   # 仅 Scilab 启用时
+<output>\<figure_name>.scilab.svg   # 仅 Scilab 启用时
+<output>\<figure_name>.scg          # 仅 Scilab 启用时；可交互原生图
 ```
 
 - PNG 默认 300 dpi，SVG 与 PNG 布局一致；
+- `save_figure()` 的返回值仍是 `[PNG, SVG]` 两个路径；Scilab 路径用
+  `scilab_figure.scilab_output_paths(output_base)` 获取，不改变既有调用方约定；
+- Scilab 输出以 96 dpi 等像素画布（140 mm 宽）重绘同一张图：
+  `.scilab.svg` 为矢量副本，`.scilab.png` 为位图副本，`.scg` 为原生交互图
+  （已预置数据提示 datatip；桌面 Scilab 中可缩放/平移并点击数据点查看数值）；
+- Scilab 翻译支持 standard-plotting 的图元：折线（含 axhline/axvline）、
+  填充跨度（axvspan/axhspan）、scatter 集合、多行/旋转轴标题、面板字母、
+  共享/子图图例、twin 右 y 轴；半透明色合成到白底，marker 边宽不可单独控制，
+  字体用 Scilab 内置 serif（中英文均可，重开 `.scg` 不需额外加载字体）；
 - 不生成 MATLAB `.fig`，也不输出 pickle；
 - 不把不同主题拼接在一张图中；
 - 用户未明确允许时不得覆盖已有输出；`save_figure` 不做存在性检查，
-  该守卫由调用方负责；
+  该守卫由调用方负责（调用方的存在性检查也应覆盖新的 `.scilab.*`/`.scg` 后缀）；
 - 每张图使用独立输出基名。
 
 ## 8. 验证
@@ -175,6 +205,12 @@ plt.rcParams["mathtext.fontset"] = "stix"
 8. 没有整图标题，也没有子图标题；
 9. 底部边距等于 `BOTTOM_MARGIN_IN`，左边距小于图宽的 `16%`；
 10. 保存过程中任何 `UserWarning`（含缺字、字体回退）都会升级为断言失败。
+
+Scilab 侧随 `check_ylabel_alignment.py` 的每次 `save_figure` 一并生成并校验
+三件套存在且非零；需要单独检查 Scilab 输出时，可直接调用
+`scilab_figure.export_scilab_figure(fig, output_base)` 并核对
+`scilab_output_paths(output_base)`。`.scg` 的交互性（datatip、缩放/平移）需在
+桌面 Scilab GUI 中打开目视确认。
 
 ### 需要人工确认
 
