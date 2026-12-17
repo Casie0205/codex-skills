@@ -29,6 +29,8 @@ The script checks:
 - heading-level jumps and excessive heading depth;
 - unbalanced code fences and fences without a language;
 - broken relative links and unresolved local anchors;
+- locally referenced images that do not exist (`MD140`) and image references without
+  a definition (`MD141`);
 - trailing whitespace, tab indentation, repeated blank lines, and a missing final
   newline;
 - common unfinished placeholders.
@@ -47,7 +49,9 @@ After the automated audit, confirm manually:
 - unrelated material has not been hidden inside an existing topic;
 - a split, if used, has a clear boundary and updated navigation;
 - useful figures are embedded inline with renderer-compatible paths and informative
-  alt text instead of appearing only as file-path text.
+  alt text instead of appearing only as file-path text;
+- every embedded image is a copy in `<document stem>.assets/`, and its original path
+  and SHA-256 appear in `<document stem>.images.json`.
 
 ## 3. Evidence review
 
