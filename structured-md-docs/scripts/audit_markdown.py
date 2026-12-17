@@ -43,6 +43,23 @@ INLINE_LINK_RE = re.compile(
     r"(?<!!)\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)"
 )
 REFERENCE_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\[([^\]]*)\]")
+INLINE_IMAGE_RE = re.compile(
+    r"!\[[^\]]*\]\(\s*(<[^>]+>|[^)\s]+)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)"
+)
+IMAGE_REFERENCE_RE = re.compile(r"!\[([^\]]*)\]\[([^\]]*)\]")
+IMAGE_SUFFIXES = {
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".webp",
+    ".svg",
+    ".bmp",
+    ".tif",
+    ".tiff",
+    ".avif",
+    ".ico",
+}
 REFERENCE_DEFINITION_RE = re.compile(
     r'^ {0,3}\[([^\]]+)\]:[ \t]*(<[^>]+>|\S+)'
     r'(?:[ \t]+(?:"[^"]*"|\'[^\']*\'|\([^)]*\)))?[ \t]*$'
@@ -572,6 +589,67 @@ def audit_links(analysis: FileAnalysis) -> list[Finding]:
     return findings
 
 
+def audit_images(analysis: FileAnalysis) -> list[Finding]:
+    """Check that every locally referenced image exists.
+
+    Image syntax is excluded from the link checks, so without this pass a broken
+    image path would pass the audit silently.
+    """
+    findings: list[Finding] = []
+    path = str(analysis.path)
+
+    def check_target(target: str, line: int) -> None:
+        target = target.strip("<>")
+        if not target or REMOTE_TARGET_RE.match(target):
+            return
+        if "{" in target or "}" in target or target.startswith("<"):
+            return
+        path_part = target.partition("#")[0]
+        if not path_part or Path(path_part).suffix.lower() not in IMAGE_SUFFIXES:
+            return
+        if not resolve_local_target(analysis.path, path_part).exists():
+            findings.append(
+                Finding(
+                    "error",
+                    "MD140",
+                    path,
+                    line,
+                    f"image path does not exist: {path_part}",
+                )
+            )
+
+    for index, raw in enumerate(analysis.lines):
+        if analysis.code_mask[index]:
+            continue
+        searchable = strip_inline_code(raw)
+        for match in INLINE_IMAGE_RE.finditer(searchable):
+            check_target(match.group(1), index + 1)
+
+    defined_references = set(analysis.reference_definitions)
+    for index, raw in enumerate(analysis.lines):
+        if analysis.code_mask[index]:
+            continue
+        for match in IMAGE_REFERENCE_RE.finditer(strip_inline_code(raw)):
+            label = match.group(2) or match.group(1)
+            normalized = re.sub(r"\s+", " ", label).strip().casefold()
+            if normalized not in defined_references:
+                findings.append(
+                    Finding(
+                        "error",
+                        "MD141",
+                        path,
+                        index + 1,
+                        f"image reference has no definition: {label}",
+                    )
+                )
+
+    for entries in analysis.reference_definitions.values():
+        for target, line in entries:
+            check_target(target, line)
+
+    return findings
+
+
 def audit_lines(analysis: FileAnalysis) -> list[Finding]:
     findings: list[Finding] = []
     path = str(analysis.path)
@@ -648,6 +726,7 @@ def audit_file(
         return findings
     findings.extend(audit_structure(analysis, require_toc, max_heading_depth))
     findings.extend(audit_links(analysis))
+    findings.extend(audit_images(analysis))
     findings.extend(audit_lines(analysis))
     return findings
 
