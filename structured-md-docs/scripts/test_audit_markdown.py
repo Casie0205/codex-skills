@@ -268,6 +268,74 @@ class AuditMarkdownTests(unittest.TestCase):
         self.assertEqual(0, code)
         self.assertEqual(set(), codes)
 
+    def test_missing_image_path_is_reported(self) -> None:
+        path = self.write(
+            "images.md",
+            "# Document\n\n"
+            "## Contents\n\n"
+            "- [1. A](#1-a)\n\n"
+            "## 1. A\n\n![Plot](missing.png)\n",
+        )
+        _, codes, _ = run_audit(path)
+        self.assertIn("MD140", codes)
+
+    def test_existing_image_path_is_valid(self) -> None:
+        (self.root / "plot.png").write_bytes(b"PNG")
+        path = self.write(
+            "images-ok.md",
+            "# Document\n\n"
+            "## Contents\n\n"
+            "- [1. A](#1-a)\n\n"
+            "## 1. A\n\n![Plot](plot.png)\n",
+        )
+        code, codes, _ = run_audit(path, "--strict")
+        self.assertEqual(0, code)
+        self.assertEqual(set(), codes)
+
+    def test_image_inside_assets_folder_is_checked(self) -> None:
+        assets = self.root / "doc.assets"
+        assets.mkdir()
+        (assets / "ok.png").write_bytes(b"PNG")
+        path = self.write(
+            "doc.md",
+            "# Document\n\n"
+            "## Contents\n\n"
+            "- [1. A](#1-a)\n\n"
+            "## 1. A\n\n"
+            "![Good](doc.assets/ok.png)\n\n"
+            "![Bad](doc.assets/gone.png)\n",
+        )
+        _, codes, result = run_audit(path)
+        messages = " ".join(item["message"] for item in result["findings"])
+        self.assertIn("MD140", codes)
+        self.assertIn("gone.png", messages)
+        self.assertNotIn("ok.png", messages)
+
+    def test_remote_and_code_fence_images_are_ignored(self) -> None:
+        path = self.write(
+            "images-ignore.md",
+            "# Document\n\n"
+            "## Contents\n\n"
+            "- [1. A](#1-a)\n\n"
+            "## 1. A\n\n"
+            "![Remote](https://example.com/a.png)\n\n"
+            "```markdown\n![Code](./nowhere.png)\n```\n",
+        )
+        code, codes, _ = run_audit(path, "--strict")
+        self.assertEqual(0, code)
+        self.assertEqual(set(), codes)
+
+    def test_image_reference_without_definition_is_reported(self) -> None:
+        path = self.write(
+            "images-ref.md",
+            "# Document\n\n"
+            "## Contents\n\n"
+            "- [1. A](#1-a)\n\n"
+            "## 1. A\n\n![Plot][fig]\n",
+        )
+        _, codes, _ = run_audit(path)
+        self.assertIn("MD141", codes)
+
     def test_hard_break_and_inline_code_placeholder_are_valid(self) -> None:
         path = self.write(
             "valid-inline.md",
