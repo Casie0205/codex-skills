@@ -101,17 +101,45 @@ When generated Markdown accompanies figures, screenshots, diagrams, or other ren
 evidence, embed the most useful images directly in the relevant section with Markdown
 image syntax instead of listing only their file paths.
 
-- For a local report intended for Codex or ChatGPT preview, use a verified absolute
-  filesystem image path when the renderer requires it.
-- For tracked project documentation, use a repository-relative image path.
+Copy every embedded local image into the document's own assets folder, so the preview
+never depends on an absolute path or on the working directory:
+
+- Put copies in `<document stem>.assets/` next to the Markdown file; for example
+  `report.md` uses `report.assets/`.
+- Reference the copy with a relative path (`report.assets/<name>.png`), not the
+  original location. Wrap a path containing spaces or parentheses in `<...>`.
+- Name each copy `<stem>-<first 8 hex of SHA-256>.<ext>` so identical bytes keep a
+  stable name and changed content gets a new one.
+- Record the original location and hash in `<document stem>.images.json`: per image,
+  `markdownPath` (the relative copy path), `sourcePath` (absolute original path),
+  `sourceReference` (the path as written in the document before the rewrite),
+  `sha256`, and `size` in bytes. This manifest is the authority for later
+  verification and replacement.
+- Run the bundled script instead of copying by hand:
+
+```bash
+python "<absolute-path-to-skill>/scripts/sync_markdown_images.py" <document.md>
+python "<absolute-path-to-skill>/scripts/sync_markdown_images.py" <document.md> --check
+```
+
+The script rewrites references, copies missing files, updates the manifest, and keeps
+the file's encoding, BOM, and line endings. `--check` reports drift without writing.
+Remote images and image syntax inside fenced code are ignored. Never delete the
+original sources: the manifest only records where they are.
+
+For tracked project documentation, keep the same copy-plus-manifest layout in the
+repository; the relative paths remain valid after a clone.
+
 - Prefer renderer-compatible PNG, JPEG, or SVG files. If the primary artifact is a
-  non-previewable format such as `.fig`, also generate and embed a PNG or SVG preview.
+  non-previewable format such as `.fig`, also generate and embed a PNG or SVG preview
+  and record both files in the manifest.
 - Use informative alt text and place each image next to the claim or evidence it
   supports.
 - Embed representative evidence, not every generated figure. Do not create a decorative
   gallery or use images as a substitute for required text, tables, and source paths.
 - Verify that each referenced image exists and that its path resolves in the intended
-  preview environment.
+  preview environment. The audit script checks local image paths (`MD140`) and image
+  references without definitions (`MD141`).
 
 ## Document types
 
