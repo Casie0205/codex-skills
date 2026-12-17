@@ -1,6 +1,6 @@
 ---
 name: standard-plotting
-description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, and SVG/PNG output.
+description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, SVG/PNG output, and (when Scilab is installed) an interactive Scilab `.scg` copy with matching SVG/PNG renders.
 ---
 
 # Standard Plotting
@@ -41,7 +41,11 @@ separate files.
 5. Attach exactly one legend mode (see below) through `add_shared_legend` or
    `add_subplot_legend`.
 6. Call `save_figure(fig, output_base)`. It fits the left margin to the measured
-   label width and writes one SVG plus one PNG.
+   label width and writes one SVG plus one PNG. When Scilab 2024.1.0 is installed
+   (`WScilex-cli.exe`), it also writes the interactive Scilab sidecar
+   `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png`; see spec §7.
+   Its return value stays `[PNG, SVG]`; use
+   `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
 7. Verify before reporting success (spec §8). Run
    `scripts/check_ylabel_alignment.py` after changing `figure_core.py`, and run
    your own script with `-W error::UserWarning`: a missing-glyph or
@@ -72,7 +76,9 @@ These never drift, and the detailed form of each lives in
 - Every y-axis label states its unit.
 - Legends sit outside the axes, above the plot, in Chinese by default.
 - Typography follows spec §4: SimSun for Chinese, Times New Roman for Latin.
-- Output is one SVG plus one PNG per figure.
+- Output is one SVG plus one PNG per figure; with Scilab installed, an
+  interactive `.scg` plus `.scilab.svg` / `.scilab.png` sidecar is also written
+  by the same `save_figure` call.
 
 ## Resources
 
@@ -82,6 +88,11 @@ These never drift, and the detailed form of each lives in
   data such as NavPlot output must be converted before plotting.
 - `scripts/figure_core.py`: the only implementation of style, layout, legends,
   margin fitting, and export.
+- `scripts/scilab_translate.py` / `scripts/scilab_figure.py`: translate the
+  finished Matplotlib layout into a Scilab 2024.1.0 figure and export the
+  interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar. Environment:
+  `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`) overrides the
+  executable; `STANDARD_PLOTTING_SCILAB=0` disables the sidecar, `=1` requires it.
 - `scripts/plotting_template.py`: runnable template covering both legend modes.
 - `scripts/check_ylabel_alignment.py`: regression check for output width,
   y-label geometry and units, panel letters, legend clearance, margins, and
