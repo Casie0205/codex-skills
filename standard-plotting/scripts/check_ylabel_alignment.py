@@ -57,6 +57,12 @@ def assert_output_size(figure, output_dir: Path) -> tuple[int, float]:
     assert width_px in (1653, 1654), f"PNG width {width_px}px"
     svg_width = float(re.search(r'width="([\d.]+)pt"', svg.read_text("utf-8"))[1])
     assert abs(svg_width - 396.850394) < 0.01, f"SVG width {svg_width}pt"
+
+    import scilab_figure
+
+    if scilab_figure.scilab_enabled(None):
+        for path in scilab_figure.scilab_output_paths(output_dir / "check"):
+            assert path.is_file() and path.stat().st_size > 0, path
     return width_px, svg_width
 
 
