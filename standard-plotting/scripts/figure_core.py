@@ -241,10 +241,18 @@ def save_figure(
     output_base: Path,
     *,
     dpi: int = 300,
+    scilab: bool | None = None,
 ) -> list[Path]:
     """Write one SVG and one PNG at the fixed figure width.
 
     ``bbox_inches`` stays ``None`` on purpose: a tight box would change width.
+
+    Besides the two Matplotlib files, a Scilab sidecar is written when Scilab
+    output is enabled (``scilab=True``, or ``scilab=None`` and an executable is
+    found; see ``scilab_figure.scilab_enabled``): ``<base>.scilab.svg``,
+    ``<base>.scilab.png`` and the interactive ``<base>.scg``.  The return value
+    stays ``[PNG, SVG]`` so existing callers keep their two-file contract; use
+    ``scilab_figure.scilab_output_paths(output_base)`` for the sidecar paths.
     """
     output_base = Path(output_base)
     output_base.parent.mkdir(parents=True, exist_ok=True)
@@ -255,4 +263,14 @@ def save_figure(
         path = output_base.with_suffix(suffix)
         fig.savefig(path, bbox_inches=None, pad_inches=0, **kwargs)
         outputs.append(path)
+
+    import sys
+
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    from scilab_figure import export_scilab_figure, scilab_enabled
+
+    if scilab_enabled(scilab):
+        export_scilab_figure(fig, output_base)
     return outputs
