@@ -5,7 +5,7 @@ axes positions, ticks, labels, artists, legends, and text boxes after
 ``fig.canvas.draw()`` and records plain Python values.  ``scilab_figure.py``
 turns the result into a Scilab script and an interactive ``.scg`` file.
 
-Approximations that cannot be reproduced exactly in Scilab 2024.1.0:
+Approximations that cannot be reproduced exactly in Scilab (2024.1.0 / 2027.0.0):
 
 * translucent colours are composited on the white figure background because
   Scilab polylines and patches have no alpha channel;
@@ -37,7 +37,7 @@ CANVAS_DPI = 96.0
 POINT_TO_PX = CANVAS_DPI / 72.0
 FONT_UNIT_PER_PT = 0.25  # calibrated for Scilab's built-in serif (font_style=2)
 
-# Matplotlib marker -> Scilab mark_style (2024.1.0 built-in styles 0..20).
+# Matplotlib marker -> Scilab mark_style (built-in styles 0..20, same on 2024.1.0 / 2027.0.0).
 # Styles in MARKER_FILL_BACKGROUND draw their interior with mark_background and
 # their outline with mark_foreground; styles in MARKER_FILL_FOREGROUND use the
 # foreground colour for both; MARKER_WIRE styles only stroke lines.
