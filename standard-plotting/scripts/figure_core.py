@@ -248,8 +248,9 @@ def save_figure(
     ``bbox_inches`` stays ``None`` on purpose: a tight box would change width.
 
     Besides the two Matplotlib files, a Scilab sidecar is written when Scilab
-    output is enabled (``scilab=True``, or ``scilab=None`` and an executable is
-    found; see ``scilab_figure.scilab_enabled``): ``<base>.scilab.svg``,
+    output is enabled (``scilab=True``, or ``scilab=None``, the executable is
+    found and the figure is a data chart rather than a schematic; see
+    ``scilab_figure.scilab_enabled``): ``<base>.scilab.svg``,
     ``<base>.scilab.png`` and the interactive ``<base>.scg``.  The return value
     stays ``[PNG, SVG]`` so existing callers keep their two-file contract; use
     ``scilab_figure.scilab_output_paths(output_base)`` for the sidecar paths.
@@ -271,6 +272,6 @@ def save_figure(
         sys.path.insert(0, scripts_dir)
     from scilab_figure import export_scilab_figure, scilab_enabled
 
-    if scilab_enabled(scilab):
+    if scilab_enabled(scilab, fig):
         export_scilab_figure(fig, output_base)
     return outputs
