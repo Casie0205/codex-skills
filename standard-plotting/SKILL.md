@@ -44,7 +44,8 @@ separate files.
    label width and writes one SVG plus one PNG. When Scilab (2024.1.0 or
    2027.0.0) is installed (`WScilex-cli.exe`), it also writes the interactive
    Scilab sidecar
-   `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png`; see spec §7.
+   `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png` for data
+   charts; schematic diagrams keep SVG/PNG only by default (see spec §2/§7).
    Its return value stays `[PNG, SVG]`; use
    `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
 7. Verify before reporting success (spec §8). Run
@@ -94,6 +95,8 @@ These never drift, and the detailed form of each lives in
   interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar. Environment:
   `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`) overrides the
   executable; `STANDARD_PLOTTING_SCILAB=0` disables the sidecar, `=1` requires it.
+  Schematic figures (axis off, arrows/annotations, non-data patches) skip the
+  sidecar by default; pass `scilab=True` to force it.
 - `scripts/plotting_template.py`: runnable template covering both legend modes.
 - `scripts/check_ylabel_alignment.py`: regression check for output width,
   y-label geometry and units, panel letters, legend clearance, margins, and
