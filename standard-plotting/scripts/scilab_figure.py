@@ -36,6 +36,7 @@ from scilab_translate import (
     OverlayText,
     PolygonArtist,
     ScatterArtist,
+    is_schematic_figure,
     translate_figure,
 )
 
@@ -108,12 +109,13 @@ def scilab_output_paths(output_base: Path) -> list[Path]:
     ]
 
 
-def scilab_enabled(flag: bool | None) -> bool:
+def scilab_enabled(flag: bool | None, figure: Any = None) -> bool:
     """Resolve the default policy for Scilab sidecar output.
 
     ``flag`` True/False wins.  When ``None``, the environment variable
-    ``STANDARD_PLOTTING_SCILAB`` can force ``1``/``0``; otherwise Scilab output
-    is produced whenever an executable is found.
+    ``STANDARD_PLOTTING_SCILAB`` can force ``1``/``0``; otherwise schematic
+    figures (see ``scilab_translate.is_schematic_figure``) keep the sidecar
+    off by default, and data charts produce it whenever an executable is found.
     """
     if flag is not None:
         return bool(flag)
@@ -122,6 +124,8 @@ def scilab_enabled(flag: bool | None) -> bool:
         return False
     if env in {"1", "on", "true", "yes"}:
         return True
+    if figure is not None and is_schematic_figure(figure):
+        return False
     return scilab_available()
 
 
