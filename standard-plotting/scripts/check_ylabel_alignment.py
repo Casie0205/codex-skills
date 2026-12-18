@@ -60,7 +60,7 @@ def assert_output_size(figure, output_dir: Path) -> tuple[int, float]:
 
     import scilab_figure
 
-    if scilab_figure.scilab_enabled(None):
+    if scilab_figure.scilab_enabled(None, figure):
         for path in scilab_figure.scilab_output_paths(output_dir / "check"):
             assert path.is_file() and path.stat().st_size > 0, path
     return width_px, svg_width
@@ -198,11 +198,35 @@ def check_multi_column() -> str:
     return "2x2 layout ok: 4 panels, per-panel x-labels, 4 letters"
 
 
+def check_schematic_skips_scilab() -> str:
+    """Schematic panels keep the Matplotlib-only default (no Scilab sidecar)."""
+    from matplotlib.patches import FancyArrowPatch
+
+    figure, axes = create_figure(1, 1, legend_scope="subplot")
+    axis = axes[0, 0]
+    axis.set_axis_off()
+    axis.add_patch(FancyArrowPatch((0.15, 0.5), (0.85, 0.5), arrowstyle="-|>"))
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        base = Path(temp_dir) / "schematic"
+        outputs = save_figure(figure, base)
+        for path in outputs:
+            assert path.is_file() and path.stat().st_size > 0, path
+
+        import scilab_figure
+
+        for path in scilab_figure.scilab_output_paths(base):
+            assert not path.exists(), f"schematic got a Scilab sidecar: {path}"
+    plt.close(figure)
+    return "schematic ok: PNG/SVG only, Scilab sidecar skipped"
+
+
 def main() -> int:
     for row_count in (1, 2, 3, 4):
         print(check_shared_legend_rows(row_count))
     print(check_subplot_legends())
     print(check_multi_column())
+    print(check_schematic_skips_scilab())
     print(f"figure width: {FIGURE_WIDTH_IN * MM_PER_INCH:.2f} mm")
     return 0
 
