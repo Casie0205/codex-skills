@@ -41,8 +41,9 @@ separate files.
 5. Attach exactly one legend mode (see below) through `add_shared_legend` or
    `add_subplot_legend`.
 6. Call `save_figure(fig, output_base)`. It fits the left margin to the measured
-   label width and writes one SVG plus one PNG. When Scilab 2024.1.0 is installed
-   (`WScilex-cli.exe`), it also writes the interactive Scilab sidecar
+   label width and writes one SVG plus one PNG. When Scilab (2024.1.0 or
+   2027.0.0) is installed (`WScilex-cli.exe`), it also writes the interactive
+   Scilab sidecar
    `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png`; see spec §7.
    Its return value stays `[PNG, SVG]`; use
    `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
@@ -89,7 +90,7 @@ These never drift, and the detailed form of each lives in
 - `scripts/figure_core.py`: the only implementation of style, layout, legends,
   margin fitting, and export.
 - `scripts/scilab_translate.py` / `scripts/scilab_figure.py`: translate the
-  finished Matplotlib layout into a Scilab 2024.1.0 figure and export the
+  finished Matplotlib layout into a Scilab figure (2024.1.0 / 2027.0.0) and export the
   interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar. Environment:
   `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`) overrides the
   executable; `STANDARD_PLOTTING_SCILAB=0` disables the sidecar, `=1` requires it.
