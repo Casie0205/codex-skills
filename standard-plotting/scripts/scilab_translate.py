@@ -27,11 +27,12 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import numpy as np
-from matplotlib.collections import PathCollection
+from matplotlib.collections import Collection, PathCollection
 from matplotlib.colors import to_rgba
 from matplotlib.lines import Line2D
 from matplotlib.markers import MarkerStyle
 from matplotlib.patches import Patch, Rectangle
+from matplotlib.text import Annotation
 
 CANVAS_DPI = 96.0
 POINT_TO_PX = CANVAS_DPI / 72.0
@@ -705,6 +706,39 @@ def _legend_entries(
                         )
                     )
     return handles_out, texts_out
+
+
+def is_schematic_figure(fig: Any) -> bool:
+    """Return True when *fig* looks like a schematic rather than a data chart.
+
+    Scilab sidecar output is meant for data plots.  A figure is treated as a
+    schematic when a visible axes has its axis decorations turned off
+    (``ax.set_axis_off()`` or all spines hidden), or carries hand-drawn
+    artists the translator does not reproduce: annotations, non-rectangle
+    patches (arrows, polygons, circles), or non-scatter collections.
+    Figure-level drawing artists count as schematic too.
+    """
+    axes = [ax for ax in fig.axes if ax.get_visible()]
+    if not axes:
+        return True
+    for ax in axes:
+        if not ax.axison:
+            return True
+        if not any(spine.get_visible() for spine in ax.spines.values()):
+            return True
+        for child in getattr(ax, "_children", ()):
+            if not child.get_visible():
+                continue
+            if isinstance(child, Annotation):
+                return True
+            if isinstance(child, Patch) and not isinstance(child, Rectangle):
+                return True
+            if isinstance(child, Collection) and not isinstance(child, PathCollection):
+                return True
+    for container in (fig.patches, fig.lines, fig.artists):
+        if any(artist.get_visible() for artist in container):
+            return True
+    return False
 
 
 def translate_figure(fig: Any) -> FigureSpec:
