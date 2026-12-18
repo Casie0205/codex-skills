@@ -1,6 +1,6 @@
 # Standard Plotting Specification
 
-> Status: active | Updated: 2026-12-18 | Target: CPython 3.11+ / Matplotlib 3.8+ (optional Scilab 2024.1.0)
+> Status: active | Updated: 2026-12-18 | Target: CPython 3.11+ / Matplotlib 3.8+ (optional Scilab 2024.1.0 / 2027.0.0)
 >
 > This file is the single source of truth for every numeric limit. `SKILL.md`
 > states the rules; this file states the values; `scripts/figure_core.py` is the
@@ -44,14 +44,17 @@ import numpy as np
 ### 可选依赖：Scilab 交互图输出
 
 `save_figure()` 在 Matplotlib 的 SVG/PNG 之外，默认会同步生成一套 Scilab
-可交互图（见 §7 输出合约），需要本机安装 **Scilab 2024.1.0**（`WScilex-cli.exe`）。
-查找顺序：
+可交互图（见 §7 输出合约），需要本机安装 **Scilab 2024.1.0 或 2027.0.0**
+（`WScilex-cli.exe`，两版均已验证）。查找顺序：
 
 1. 环境变量 `SCILAB_BIN`、`SCILAB_EXE` 或 `STANDARD_PLOTTING_SCILAB_BIN` 指向的
    `WScilex-cli.exe`；
-2. 默认安装路径 `C:\Program Files\scilab-2024.1.0\bin\WScilex-cli.exe`
-   （或 `Program Files (x86)`）；
-3. `PATH` 中的 `WScilex-cli`。
+2. 默认安装路径 `C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe`、
+   `C:\Program Files\scilab-2024.1.0\bin\WScilex-cli.exe`（以及对应的
+   `Program Files (x86)`）；
+3. `Program Files` / `Program Files (x86)` 下任意 `scilab-*\bin\WScilex-cli.exe`，
+   按版本号从新到旧取第一个；
+4. `PATH` 中的 `WScilex-cli`。
 
 开关优先级：`save_figure(..., scilab=True/False)` > 环境变量
 `STANDARD_PLOTTING_SCILAB=1/0` > 找到可执行文件即启用。Scilab 不可用且未显式
