@@ -57,10 +57,16 @@ import numpy as np
 4. `PATH` 中的 `WScilex-cli`。
 
 开关优先级：`save_figure(..., scilab=True/False)` > 环境变量
-`STANDARD_PLOTTING_SCILAB=1/0` > 找到可执行文件即启用。Scilab 不可用且未显式
-`scilab=True` 时静默跳过，原 SVG/PNG 输出不受影响。Scilab 渲染失败会抛出
-`ScilabRenderError`（含退出码与日志尾部），显式 `scilab=True` 但找不到程序时
-抛出 `ScilabNotFoundError`。
+`STANDARD_PLOTTING_SCILAB=1/0` > **示意图默认关闭** > 找到可执行文件即启用。
+Scilab 侧车只面向数据绘图（坐标轴、折线、scatter、span、图例、文本）；遇到
+示意图（任一可见子图 `set_axis_off()` 或所有边框隐藏、含 `Annotation`、非
+`Rectangle` 的 Patch 如箭头/多边形/圆、非 `PathCollection` 的 Collection 如
+`fill_between`，或图级绘图 artist）时默认跳过，仍可用 `scilab=True` 或
+`STANDARD_PLOTTING_SCILAB=1` 强制导出。判定在
+`scilab_translate.is_schematic_figure(fig)`，由 `scilab_enabled(flag, fig)` 调用。
+Scilab 不可用且未显式 `scilab=True` 时静默跳过，原 SVG/PNG 输出不受影响。
+Scilab 渲染失败会抛出 `ScilabRenderError`（含退出码与日志尾部），显式
+`scilab=True` 但找不到程序时抛出 `ScilabNotFoundError`。
 
 ## 3. 图形尺寸与边距
 
@@ -183,6 +189,8 @@ plt.rcParams["mathtext.fontset"] = "stix"
   填充跨度（axvspan/axhspan）、scatter 集合、多行/旋转轴标题、面板字母、
   共享/子图图例、twin 右 y 轴；半透明色合成到白底，marker 边宽不可单独控制，
   字体用 Scilab 内置 serif（中英文均可，重开 `.scg` 不需额外加载字体）；
+- 示意图（原理/几何示意等非数据绘图）默认不输出 Scilab 三件套，仅输出
+  SVG/PNG；见 §2 判定规则；
 - 不生成 MATLAB `.fig`，也不输出 pickle；
 - 不把不同主题拼接在一张图中；
 - 用户未明确允许时不得覆盖已有输出；`save_figure` 不做存在性检查，
@@ -210,7 +218,8 @@ plt.rcParams["mathtext.fontset"] = "stix"
 10. 保存过程中任何 `UserWarning`（含缺字、字体回退）都会升级为断言失败。
 
 Scilab 侧随 `check_ylabel_alignment.py` 的每次 `save_figure` 一并生成并校验
-三件套存在且非零；需要单独检查 Scilab 输出时，可直接调用
+三件套存在且非零；脚本还会构造一个 `set_axis_off()` + 箭头示例子图，断言
+示意图默认不产生任何 Scilab 侧车文件。需要单独检查 Scilab 输出时，可直接调用
 `scilab_figure.export_scilab_figure(fig, output_base)` 并核对
 `scilab_output_paths(output_base)`。`.scg` 的交互性（datatip、缩放/平移）需在
 桌面 Scilab GUI 中打开目视确认。
