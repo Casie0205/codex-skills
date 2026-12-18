@@ -31,7 +31,7 @@ cloud-computer code delivery.
 | [`navplot-studio`](navplot-studio/SKILL.md) | Inspect, plot, save, and difference NavPlot data through the packaged Windows GUI or CLI. |
 | [`project-knowledge-sync`](project-knowledge-sync/SKILL.md) | Merge user-returned cloud AI reviews and source evidence into a local, evidence-tracked Markdown project knowledge base. |
 | [`report-maintenance`](report-maintenance/SKILL.md) | Modify existing technical reports with Markdown-only output by default, automatic report Git initialization, user-edit preservation, and scoped commits. |
-| [`standard-plotting`](standard-plotting/SKILL.md) | Default plotting standard for all charts and figures: fixed Matplotlib layout, external legends, no titles, publication fonts, SVG/PNG output, plus an interactive Scilab `.scg` sidecar when Scilab 2024.1.0 or 2027.0.0 is installed. |
+| [`standard-plotting`](standard-plotting/SKILL.md) | Default plotting standard for all charts and figures: fixed Matplotlib layout, external legends, no titles, publication fonts, SVG/PNG output, plus an interactive Scilab `.scg` sidecar for data charts when Scilab 2024.1.0 or 2027.0.0 is installed (schematics stay Matplotlib-only). |
 | [`study-codebase`](study-codebase/SKILL.md) | Create read-only code-understanding reports with evidence-backed HTML, copy-friendly Markdown, symbol indexes, and open questions. |
 | [`technical-principle-explainer`](technical-principle-explainer/SKILL.md) | Explain technical principles in chat through intuition, formula anatomy, dimensions, worked examples, geometry, comparison tables, and limits. |
 | [`rtkplot-studio`](rtkplot-studio/SKILL.md) | Inspect and plot 18-column RTKPlot solution text as trajectory, position, sigma, or quality figures through a headless CLI. |
