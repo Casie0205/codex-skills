@@ -2,8 +2,9 @@
 
 The public entry point is :func:`export_scilab_figure`.  It translates the
 finished Matplotlib layout with :mod:`scilab_translate`, writes a self-contained
-Scilab driver script plus CSV data into a temporary directory, runs Scilab
-2024.1.0's ``WScilex-cli.exe`` headlessly, and verifies the generated files:
+Scilab driver script plus CSV data into a temporary directory, runs the
+``WScilex-cli.exe`` of a locally installed Scilab (verified on 2024.1.0 and
+2027.0.0) headlessly, and verifies the generated files:
 
 * ``<base>.scilab.svg``  Scilab-rendered vector copy (96 dpi pixel canvas);
 * ``<base>.scilab.png``  Scilab-rendered raster copy;
@@ -17,6 +18,7 @@ created after the PNG/SVG export so the static copies stay clean.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -37,12 +39,35 @@ from scilab_translate import (
     translate_figure,
 )
 
-SCILAB_VERSION = "2024.1.0"
+SCILAB_VERSION = "2027.0.0"
+SCILAB_TESTED_VERSIONS = ("2024.1.0", "2027.0.0")
 _DEFAULT_WINDOWS_PATHS = (
+    Path(r"C:\Program Files\scilab-2027.0.0\bin\WScilex-cli.exe"),
     Path(r"C:\Program Files\scilab-2024.1.0\bin\WScilex-cli.exe"),
+    Path(r"C:\Program Files (x86)\scilab-2027.0.0\bin\WScilex-cli.exe"),
     Path(r"C:\Program Files (x86)\scilab-2024.1.0\bin\WScilex-cli.exe"),
 )
 _ENV_KEYS = ("SCILAB_BIN", "SCILAB_EXE", "STANDARD_PLOTTING_SCILAB_BIN")
+
+
+def _version_key(name: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", name)) or (0,)
+
+
+def _discovered_scilab_paths() -> list[Path]:
+    """Versioned installs under Program Files, newest version first."""
+    roots = [os.environ.get("ProgramFiles"), os.environ.get("ProgramFiles(x86)")]
+    found: list[tuple[tuple[int, ...], Path]] = []
+    for root in roots:
+        base = Path(root) if root else None
+        if base is None or not base.is_dir():
+            continue
+        for directory in base.glob("scilab-*"):
+            executable = directory / "bin" / "WScilex-cli.exe"
+            if executable.is_file():
+                found.append((_version_key(directory.name), executable))
+    found.sort(key=lambda item: item[0], reverse=True)
+    return [executable for _, executable in found]
 
 
 class ScilabNotFoundError(RuntimeError):
@@ -59,7 +84,7 @@ def find_scilab() -> Path | None:
         value = os.environ.get(key)
         if value and Path(value).is_file():
             return Path(value)
-    for candidate in _DEFAULT_WINDOWS_PATHS:
+    for candidate in (*_DEFAULT_WINDOWS_PATHS, *_discovered_scilab_paths()):
         if candidate.is_file():
             return candidate
     for name in ("WScilex-cli", "WScilex-cli.exe"):
@@ -349,8 +374,9 @@ class _ScriptBuilder:
             self.lines.append("  __st_h.line_mode = 'off';")
             return
         # Use xpoly on the overlay axes instead of plot(ov, ...): verified on
-        # Scilab 2024.1.0 that plot() on an overlay axes trims the exported
-        # PNG with a 1 px dark border (row 0 + last column), while xpoly is clean.
+        # Scilab 2024.1.0 and 2027.0.0 that plot() on an overlay axes trims the
+        # exported PNG with a 1 px dark border (row 0 + last column), while xpoly
+        # is clean.
         var = f"__st_h{self._handle_index}"
         self._handle_index += 1
         self.lines.append(f"  sca({ov_var});")
@@ -520,14 +546,15 @@ def export_scilab_figure(
 ) -> list[Path]:
     """Write ``.scilab.png``, ``.scilab.svg`` and ``.scg`` for a Matplotlib figure.
 
-    Requires Scilab 2024.1.0's ``WScilex-cli.exe`` (or ``SCILAB_BIN``).
+    Requires a local Scilab install (2024.1.0 or 2027.0.0; ``WScilex-cli.exe``)
+    or ``SCILAB_BIN`` pointing to it.
     The input figure must already have its final layout applied; the translation
     calls ``fig.canvas.draw()``.
     """
     executable = find_scilab()
     if executable is None:
         raise ScilabNotFoundError(
-            "Scilab executable not found. Install Scilab 2024.1.0 or set SCILAB_BIN "
+            "Scilab executable not found. Install Scilab 2027.0.0 (or 2024.1.0) or set SCILAB_BIN "
             "to WScilex-cli.exe."
         )
     output_base = Path(output_base)
