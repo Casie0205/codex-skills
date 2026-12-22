@@ -46,7 +46,8 @@ separate files.
    Scilab sidecar
    `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png` for data
    charts; schematic diagrams keep SVG/PNG only by default (see spec §2/§7).
-   Its return value stays `[PNG, SVG]`; use
+   Scilab runs hidden: never create a visible figure window or popup that could
+   steal focus while the user is typing. Its return value stays `[PNG, SVG]`; use
    `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
 7. Verify before reporting success (spec §8). Run
    `scripts/check_ylabel_alignment.py` after changing `figure_core.py`, and run

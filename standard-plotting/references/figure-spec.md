@@ -64,6 +64,7 @@ Scilab 侧车只面向数据绘图（坐标轴、折线、scatter、span、图�
 `fill_between`，或图级绘图 artist）时默认跳过，仍可用 `scilab=True` 或
 `STANDARD_PLOTTING_SCILAB=1` 强制导出。判定在
 `scilab_translate.is_schematic_figure(fig)`，由 `scilab_enabled(flag, fig)` 调用。
+Scilab 导出必须在后台隐藏运行：Windows 下隐藏控制台，Scilab 图形窗创建为 `visible='off'`；不得弹窗或抢占焦点，避免打断用户输入。生成的 `.scg` 也以隐藏图形保存，在桌面 Scilab 中打开后如需显示窗口请先执行 `show_window(gcf())`。
 Scilab 不可用且未显式 `scilab=True` 时静默跳过，原 SVG/PNG 输出不受影响。
 Scilab 渲染失败会抛出 `ScilabRenderError`（含退出码与日志尾部），显式
 `scilab=True` 但找不到程序时抛出 `ScilabNotFoundError`。

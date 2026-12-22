@@ -446,8 +446,9 @@ class _ScriptBuilder:
         self.lines.append("mode(0);")
         self.lines.append("__st_status = 0;")
         self.lines.append("try")
-        self.lines.append("  __st_f = scf(0);")
-        self.lines.append("  clf(0);")
+        # Keep the figure invisible: WScilex-cli creates a visible graphics
+        # window for scf(), which can steal focus while the user is typing.
+        self.lines.append("  __st_f = figure('visible', 'off', 'dockable', 'off');")
         self.lines.append("  __st_f.default_axes = 'off';")
         self.lines.append("  delete(__st_f.children);")
         self.lines.append("  __st_f.auto_resize = 'off';")
@@ -520,6 +521,19 @@ class _ScriptBuilder:
         return script
 
 
+def _hidden_process_options() -> dict[str, Any]:
+    """Hide the Windows console; the Scilab driver also keeps its figure hidden."""
+    if os.name != "nt":
+        return {}
+    startupinfo = subprocess.STARTUPINFO()
+    startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startupinfo.wShowWindow = subprocess.SW_HIDE
+    return {
+        "creationflags": getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        "startupinfo": startupinfo,
+    }
+
+
 def _run_scilab(executable: Path, script_path: Path, timeout: float) -> subprocess.CompletedProcess:
     scihome = Path(tempfile.gettempdir()) / "standard-plotting-scilab-home"
     scihome.mkdir(parents=True, exist_ok=True)
@@ -538,6 +552,7 @@ def _run_scilab(executable: Path, script_path: Path, timeout: float) -> subproce
         stderr=subprocess.STDOUT,
         timeout=timeout,
         check=False,
+        **_hidden_process_options(),
     )
 
 
