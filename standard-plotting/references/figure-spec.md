@@ -175,21 +175,22 @@ plt.rcParams["mathtext.fontset"] = "stix"
 ## 7. 输出合约
 
 每张图默认输出两个 Matplotlib 文件；仅在显式启用 Scilab（`scilab=True` 或
-`STANDARD_PLOTTING_SCILAB=1`）时另附三个 Scilab 文件：
+`STANDARD_PLOTTING_SCILAB=1`）时另附交互式 `.scg`（默认不生成 Scilab 重渲染的
+PNG/SVG；如需可加 `render_images=True`）：
 
 ```text
 <output>\<figure_name>.svg
 <output>\<figure_name>.png
-<output>\<figure_name>.scilab.png   # 仅显式启用 Scilab 时
-<output>\<figure_name>.scilab.svg   # 仅显式启用 Scilab 时
-<output>\<figure_name>.scg          # 仅显式启用 Scilab 时；可交互原生图
+<output>\<figure_name>.scg          # 显式启用 Scilab 时默认唯一产物；可交互原生图
+<output>\<figure_name>.scilab.png   # 仅 render_images=True 时
+<output>\<figure_name>.scilab.svg   # 仅 render_images=True 时
 ```
 
 - PNG 默认 300 dpi，SVG 与 PNG 布局一致；
 - `save_figure()` 的返回值仍是 `[PNG, SVG]` 两个路径；Scilab 路径用
   `scilab_figure.scilab_output_paths(output_base)` 获取，不改变既有调用方约定；
-- 显式启用后 Scilab 输出以 96 dpi 等像素画布（140 mm 宽）重绘同一张图：
-  `.scilab.svg` 为矢量副本，`.scilab.png` 为位图副本，`.scg` 为原生交互图
+- 显式启用后默认只生成原生交互 `.scg`（不再用 Scilab 重渲染 PNG/SVG）；
+  `render_images=True` 时才另外生成 `.scilab.svg` / `.scilab.png` 副本（`.scg` 仍为原生交互图
   （已预置数据提示 datatip；桌面 Scilab 中可缩放/平移并点击数据点查看数值）；
   图形窗口使用 `visible='on'`；
 - Scilab 翻译支持 standard-plotting 的图元：折线（含 axhline/axvline）、

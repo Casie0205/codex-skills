@@ -45,11 +45,14 @@ separate files.
    default**: it is generated only when explicitly enabled with
    `save_figure(..., scilab=True)` or `STANDARD_PLOTTING_SCILAB=1` (requires
    Scilab 2024.1.0 or 2027.0.0, `WScilex-cli.exe`; see spec §2/§7). When
-   enabled, it writes `<base>.scg` plus `<base>.scilab.svg` and
-   `<base>.scilab.png`, and the Scilab figure window uses `visible='on'` (only
-   the Windows console is hidden); do not create a separate popup from your
-   plotting script. Its return value stays `[PNG, SVG]`; use
-   `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
+   enabled, it writes only the interactive `<base>.scg` by default (Scilab is not
+   used to re-render PNG/SVG; Matplotlib already provides them), and the Scilab
+   figure window uses `visible='on'` (only the Windows console is hidden); do
+   not create a separate popup from your plotting script. Scilab-rendered
+   `<base>.scilab.svg` / `<base>.scilab.png` are optional via
+   `export_scilab_figure(..., render_images=True)`. Its return value stays
+   `[PNG, SVG]`; use `scilab_figure.scilab_output_paths(output_base)` for the
+   sidecar paths.
 7. Verify before reporting success (spec §8). Run
    `scripts/check_ylabel_alignment.py` after changing `figure_core.py`, and run
    your own script with `-W error::UserWarning`: a missing-glyph or
@@ -81,9 +84,10 @@ These never drift, and the detailed form of each lives in
 - Legends sit outside the axes, above the plot, in Chinese by default.
 - Typography follows spec §4: SimSun for Chinese, Times New Roman for Latin.
 - Output is one SVG plus one PNG per figure; the optional interactive Scilab
-  `.scg` plus `.scilab.svg` / `.scilab.png` sidecar is written by the same
-  `save_figure` call only when explicitly enabled (`scilab=True` or
-  `STANDARD_PLOTTING_SCILAB=1`).
+  `.scg` sidecar is written by the same `save_figure` call only when explicitly
+  enabled (`scilab=True` or `STANDARD_PLOTTING_SCILAB=1`). Scilab re-rendered
+  `.scilab.svg` / `.scilab.png` are off by default and only written with
+  `render_images=True`.
 
 ## Resources
 
@@ -95,8 +99,8 @@ These never drift, and the detailed form of each lives in
   margin fitting, and export.
 - `scripts/scilab_translate.py` / `scripts/scilab_figure.py`: translate the
   finished Matplotlib layout into a Scilab figure (2024.1.0 / 2027.0.0) and export the
-  interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar when explicitly
-  enabled. Scilab output is **off by default**; `save_figure(..., scilab=True)`
+  interactive `.scg` sidecar when explicitly enabled (`.scilab.svg`/`.scilab.png`
+  only with `render_images=True`). Scilab output is **off by default**; `save_figure(..., scilab=True)`
   or `STANDARD_PLOTTING_SCILAB=1` enables it, `scilab=False` or `=0` disables it.
   Environment: `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`)
   overrides the executable. Enabled Scilab figures use `visible='on'` (only the

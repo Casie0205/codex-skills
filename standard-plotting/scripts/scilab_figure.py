@@ -5,15 +5,17 @@ finished Matplotlib layout with :mod:`scilab_translate`, writes a self-contained
 Scilab driver script plus CSV data into a temporary directory, runs the
 ``WScilex-cli.exe`` of a locally installed Scilab (verified on 2024.1.0 and
 2027.0.0) with figure visibility enabled (``visible='on'``), and verifies the
-generated files:
+generated file:
 
-* ``<base>.scilab.svg``  Scilab-rendered vector copy (96 dpi pixel canvas);
-* ``<base>.scilab.png``  Scilab-rendered raster copy;
 * ``<base>.scg``         native interactive figure with pre-placed data tips.
 
-The ``.scg`` file uses only Scilab's built-in serif font so it reopens in a
-fresh Scilab session without loading external fonts.  Pre-placed data tips are
-created after the PNG/SVG export so the static copies stay clean.
+By default only the interactive ``.scg`` is produced; the Matplotlib PNG/SVG
+already provide static copies.  Scilab-rendered raster/vector copies
+(``<base>.scilab.png`` and ``<base>.scilab.svg``) are only written when
+``render_images=True`` is explicitly requested.  The ``.scg`` file uses only
+Scilab's built-in serif font so it reopens in a fresh Scilab session without
+loading external fonts.  Pre-placed data tips are created after any optional
+PNG/SVG export so the static copies stay clean.
 """
 
 from __future__ import annotations
@@ -101,7 +103,12 @@ def scilab_available() -> bool:
 
 
 def scilab_output_paths(output_base: Path) -> list[Path]:
-    """Return the three Scilab output paths for ``output_base``."""
+    """Return all potential Scilab sidecar paths for ``output_base``.
+
+    By default :func:`export_scilab_figure` only writes the ``.scg`` entry;
+    the ``.scilab.png`` / ``.scilab.svg`` entries are written only when
+    ``render_images=True`` is explicitly passed.
+    """
     output_base = Path(output_base)
     return [
         output_base.with_suffix(".scilab.png"),
@@ -439,7 +446,8 @@ class _ScriptBuilder:
             f"  __st_t.data = [{_num(text.x)} - __st_cx, {_num(text.y)} - __st_cy];"
         )
 
-    def build(self, png_path: Path, svg_path: Path, scg_path: Path, datatips: bool) -> str:
+    def build(self, png_path: Path, svg_path: Path, scg_path: Path, datatips: bool,
+              render_images: bool = False) -> str:
         spec = self.spec
         self.lines.append("mode(0);")
         self.lines.append("__st_status = 0;")
@@ -473,8 +481,9 @@ class _ScriptBuilder:
         self.lines.append("    end")
         self.lines.append("    if ~__st_found then delete(__st_c); end")
         self.lines.append("  end")
-        self.lines.append(f"  xs2png(__st_f, {_quote(png_path.as_posix())});")
-        self.lines.append(f"  xs2svg(__st_f, {_quote(svg_path.as_posix())});")
+        if render_images:
+            self.lines.append(f"  xs2png(__st_f, {_quote(png_path.as_posix())});")
+            self.lines.append(f"  xs2svg(__st_f, {_quote(svg_path.as_posix())});")
         if datatips:
             for var, xs, ys in self._line_registry:
                 finite = np.flatnonzero(np.isfinite(xs) & np.isfinite(ys))
@@ -559,13 +568,17 @@ def export_scilab_figure(
     *,
     timeout: float = 120.0,
     datatips: bool = True,
+    render_images: bool = False,
 ) -> list[Path]:
-    """Write ``.scilab.png``, ``.scilab.svg`` and ``.scg`` for a Matplotlib figure.
+    """Write the interactive ``.scg`` for a Matplotlib figure.
 
-    Requires a local Scilab install (2024.1.0 or 2027.0.0; ``WScilex-cli.exe``)
-    or ``SCILAB_BIN`` pointing to it.
-    The input figure must already have its final layout applied; the translation
-    calls ``fig.canvas.draw()``.
+    By default only ``<base>.scg`` is written; Scilab is not used to re-render
+    PNG/SVG because Matplotlib already outputs those files.  Pass
+    ``render_images=True`` to additionally write ``.scilab.png`` and
+    ``.scilab.svg``.  Requires a local Scilab install (2024.1.0 or 2027.0.0;
+    ``WScilex-cli.exe``) or ``SCILAB_BIN`` pointing to it.  The input figure
+    must already have its final layout applied; the translation calls
+    ``fig.canvas.draw()``.
     """
     executable = find_scilab()
     if executable is None:
@@ -580,7 +593,7 @@ def export_scilab_figure(
     with tempfile.TemporaryDirectory(prefix="standard-plotting-scilab-") as temp:
         workdir = Path(temp)
         builder = _ScriptBuilder(spec, workdir)
-        script_text = builder.build(png_path, svg_path, scg_path, datatips)
+        script_text = builder.build(png_path, svg_path, scg_path, datatips, render_images)
         script_path = workdir / "render.sce"
         script_path.write_text(script_text, encoding="utf-8", newline="\n")
         completed = _run_scilab(executable, script_path, timeout)
@@ -590,7 +603,7 @@ def export_scilab_figure(
                 f"Scilab render failed for {output_base.name} "
                 f"(exit {completed.returncode}):\n{output[-2000:]}"
             )
-    outputs = [png_path, svg_path, scg_path]
+    outputs = [scg_path] if not render_images else [png_path, svg_path, scg_path]
     for path in outputs:
         if not path.is_file() or path.stat().st_size == 0:
             raise ScilabRenderError(f"Scilab did not create a valid output: {path}")

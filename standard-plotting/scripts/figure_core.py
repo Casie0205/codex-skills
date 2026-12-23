@@ -250,10 +250,12 @@ def save_figure(
     By default only the two Matplotlib files are written.  An optional Scilab
     sidecar is written only when explicitly enabled via ``scilab=True`` or
     ``STANDARD_PLOTTING_SCILAB=1`` (see ``scilab_figure.scilab_enabled``):
-    ``<base>.scilab.svg``, ``<base>.scilab.png`` and the interactive
-    ``<base>.scg``.  The return value stays ``[PNG, SVG]`` so existing callers
-    keep their two-file contract; use
-    ``scilab_figure.scilab_output_paths(output_base)`` for the sidecar paths.
+    the interactive ``<base>.scg``.  Scilab-rendered ``.scilab.svg`` /
+    ``.scilab.png`` copies are off by default (use
+    ``scilab_figure.export_scilab_figure(..., render_images=True)`` if needed).
+    The return value stays ``[PNG, SVG]`` so existing callers keep their
+    two-file contract; use ``scilab_figure.scilab_output_paths(output_base)``
+    for the sidecar paths.
     """
     output_base = Path(output_base)
     output_base.parent.mkdir(parents=True, exist_ok=True)
