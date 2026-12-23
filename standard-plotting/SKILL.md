@@ -1,6 +1,6 @@
 ---
 name: standard-plotting
-description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, and SVG/PNG output; an interactive Scilab `.scg` sidecar is disabled by default and only produced when explicitly enabled with `scilab=True` or `STANDARD_PLOTTING_SCILAB=1`.
+description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, and SVG/PNG output; an optional interactive Scilab `.scg` sidecar is disabled by default and, when explicitly enabled (`scilab=True` or `STANDARD_PLOTTING_SCILAB=1`), writes only `.scg` by default without re-rendering PNG/SVG in Scilab.
 ---
 
 # Standard Plotting
