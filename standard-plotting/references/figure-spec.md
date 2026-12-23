@@ -43,9 +43,10 @@ import numpy as np
 
 ### 可选依赖：Scilab 交互图输出
 
-`save_figure()` 在 Matplotlib 的 SVG/PNG 之外，默认会同步生成一套 Scilab
-可交互图（见 §7 输出合约），需要本机安装 **Scilab 2024.1.0 或 2027.0.0**
-（`WScilex-cli.exe`，两版均已验证）。查找顺序：
+`save_figure()` 在 Matplotlib 的 SVG/PNG 之外，**默认不生成** Scilab 影子图；
+只有显式启用（`scilab=True` 或 `STANDARD_PLOTTING_SCILAB=1`）时才生成一套
+Scilab 可交互图（见 §7 输出合约）。生成需要本机安装 **Scilab 2024.1.0 或
+2027.0.0**（`WScilex-cli.exe`，两版均已验证）。查找顺序：
 
 1. 环境变量 `SCILAB_BIN`、`SCILAB_EXE` 或 `STANDARD_PLOTTING_SCILAB_BIN` 指向的
    `WScilex-cli.exe`；
@@ -57,17 +58,20 @@ import numpy as np
 4. `PATH` 中的 `WScilex-cli`。
 
 开关优先级：`save_figure(..., scilab=True/False)` > 环境变量
-`STANDARD_PLOTTING_SCILAB=1/0` > **示意图默认关闭** > 找到可执行文件即启用。
-Scilab 侧车只面向数据绘图（坐标轴、折线、scatter、span、图例、文本）；遇到
-示意图（任一可见子图 `set_axis_off()` 或所有边框隐藏、含 `Annotation`、非
+`STANDARD_PLOTTING_SCILAB=1/0` > **默认关闭**。未显式启用时，即使本机装有
+Scilab，`save_figure()` 也只输出 PNG/SVG，不检查也不调用 Scilab。显式启用后，
+Scilab 侧车面向数据绘图（坐标轴、折线、scatter、span、图例、文本）；示意图
+（任一可见子图 `set_axis_off()` 或所有边框隐藏、含 `Annotation`、非
 `Rectangle` 的 Patch 如箭头/多边形/圆、非 `PathCollection` 的 Collection 如
-`fill_between`，或图级绘图 artist）时默认跳过，仍可用 `scilab=True` 或
-`STANDARD_PLOTTING_SCILAB=1` 强制导出。判定在
-`scilab_translate.is_schematic_figure(fig)`，由 `scilab_enabled(flag, fig)` 调用。
-Scilab 导出必须在后台隐藏运行：Windows 下隐藏控制台，Scilab 图形窗创建为 `visible='off'`；不得弹窗或抢占焦点，避免打断用户输入。生成的 `.scg` 也以隐藏图形保存，在桌面 Scilab 中打开后如需显示窗口请先执行 `show_window(gcf())`。
-Scilab 不可用且未显式 `scilab=True` 时静默跳过，原 SVG/PNG 输出不受影响。
+`fill_between`，或图级绘图 artist）在旧版本中默认跳过，显式 `scilab=True` 或
+`STANDARD_PLOTTING_SCILAB=1` 时仍会尝试导出；判定在
+`scilab_translate.is_schematic_figure(fig)`。
+显式启用时图形窗口使用 **`visible='on'`**（可见窗口）；Windows 下只隐藏命令行
+控制台，不隐藏 Scilab 图形窗。生成的 `.scg` 直接以可见图形保存。
+未显式启用时不会调用 Scilab，原 SVG/PNG 输出不受影响。
 Scilab 渲染失败会抛出 `ScilabRenderError`（含退出码与日志尾部），显式
-`scilab=True` 但找不到程序时抛出 `ScilabNotFoundError`。
+`scilab=True` 或 `STANDARD_PLOTTING_SCILAB=1` 但找不到程序时抛出
+`ScilabNotFoundError`。
 
 ## 3. 图形尺寸与边距
 
@@ -170,32 +174,35 @@ plt.rcParams["mathtext.fontset"] = "stix"
 
 ## 7. 输出合约
 
-每张图输出两个 Matplotlib 文件，并在 Scilab 可用时另附三个 Scilab 文件：
+每张图默认输出两个 Matplotlib 文件；仅在显式启用 Scilab（`scilab=True` 或
+`STANDARD_PLOTTING_SCILAB=1`）时另附三个 Scilab 文件：
 
 ```text
 <output>\<figure_name>.svg
 <output>\<figure_name>.png
-<output>\<figure_name>.scilab.png   # 仅 Scilab 启用时
-<output>\<figure_name>.scilab.svg   # 仅 Scilab 启用时
-<output>\<figure_name>.scg          # 仅 Scilab 启用时；可交互原生图
+<output>\<figure_name>.scilab.png   # 仅显式启用 Scilab 时
+<output>\<figure_name>.scilab.svg   # 仅显式启用 Scilab 时
+<output>\<figure_name>.scg          # 仅显式启用 Scilab 时；可交互原生图
 ```
 
 - PNG 默认 300 dpi，SVG 与 PNG 布局一致；
 - `save_figure()` 的返回值仍是 `[PNG, SVG]` 两个路径；Scilab 路径用
   `scilab_figure.scilab_output_paths(output_base)` 获取，不改变既有调用方约定；
-- Scilab 输出以 96 dpi 等像素画布（140 mm 宽）重绘同一张图：
+- 显式启用后 Scilab 输出以 96 dpi 等像素画布（140 mm 宽）重绘同一张图：
   `.scilab.svg` 为矢量副本，`.scilab.png` 为位图副本，`.scg` 为原生交互图
   （已预置数据提示 datatip；桌面 Scilab 中可缩放/平移并点击数据点查看数值）；
+  图形窗口使用 `visible='on'`；
 - Scilab 翻译支持 standard-plotting 的图元：折线（含 axhline/axvline）、
   填充跨度（axvspan/axhspan）、scatter 集合、多行/旋转轴标题、面板字母、
   共享/子图图例、twin 右 y 轴；半透明色合成到白底，marker 边宽不可单独控制，
   字体用 Scilab 内置 serif（中英文均可，重开 `.scg` 不需额外加载字体）；
-- 示意图（原理/几何示意等非数据绘图）默认不输出 Scilab 三件套，仅输出
-  SVG/PNG；见 §2 判定规则；
+- 默认情况下（未显式启用 Scilab）所有图（含示意图）只输出 PNG/SVG，不产生
+  `.scilab.*`/`.scg` 文件；
 - 不生成 MATLAB `.fig`，也不输出 pickle；
 - 不把不同主题拼接在一张图中；
 - 用户未明确允许时不得覆盖已有输出；`save_figure` 不做存在性检查，
-  该守卫由调用方负责（调用方的存在性检查也应覆盖新的 `.scilab.*`/`.scg` 后缀）；
+  该守卫由调用方负责（显式启用 Scilab 时调用方的存在性检查也应覆盖
+  `.scilab.*`/`.scg` 后缀）；
 - 每张图使用独立输出基名。
 
 ## 8. 验证
@@ -218,12 +225,14 @@ plt.rcParams["mathtext.fontset"] = "stix"
 9. 底部边距等于 `BOTTOM_MARGIN_IN`，左边距小于图宽的 `16%`；
 10. 保存过程中任何 `UserWarning`（含缺字、字体回退）都会升级为断言失败。
 
-Scilab 侧随 `check_ylabel_alignment.py` 的每次 `save_figure` 一并生成并校验
-三件套存在且非零；脚本还会构造一个 `set_axis_off()` + 箭头示例子图，断言
-示意图默认不产生任何 Scilab 侧车文件。需要单独检查 Scilab 输出时，可直接调用
+`check_ylabel_alignment.py` 默认断言每次 `save_figure` 只产生 PNG/SVG，不产生
+任何 Scilab 侧车文件（包括数据图与 `set_axis_off()` + 箭头示例子图），并校验
+`scilab_enabled(None)` 默认关闭、`scilab=True` 与
+`STANDARD_PLOTTING_SCILAB=1` 能显式启用。需要验证 Scilab 输出本身时，可显式
+调用 `save_figure(..., scilab=True)` 或
 `scilab_figure.export_scilab_figure(fig, output_base)` 并核对
-`scilab_output_paths(output_base)`。`.scg` 的交互性（datatip、缩放/平移）需在
-桌面 Scilab GUI 中打开目视确认。
+`scilab_output_paths(output_base)`；显式启用时图形窗口为 `visible='on'`。
+`.scg` 的交互性（datatip、缩放/平移）需在桌面 Scilab GUI 中打开目视确认。
 
 ### 需要人工确认
 

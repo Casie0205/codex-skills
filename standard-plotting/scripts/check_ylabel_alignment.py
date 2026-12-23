@@ -11,6 +11,8 @@ and whether unrelated topics were merged into one figure.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+import os
 import re
 import struct
 import tempfile
@@ -45,10 +47,21 @@ def panel_artists(figure, axes) -> list:
     return letters
 
 
+@contextmanager
+def _cleared_scilab_env():
+    old = os.environ.pop("STANDARD_PLOTTING_SCILAB", None)
+    try:
+        yield
+    finally:
+        if old is not None:
+            os.environ["STANDARD_PLOTTING_SCILAB"] = old
+
+
 def assert_output_size(figure, output_dir: Path) -> tuple[int, float]:
     with warnings.catch_warnings():
         warnings.simplefilter("error", UserWarning)
-        outputs = save_figure(figure, output_dir / "check")
+        with _cleared_scilab_env():
+            outputs = save_figure(figure, output_dir / "check")
     for path in outputs:
         assert path.is_file() and path.stat().st_size > 0, path
     png = next(p for p in outputs if p.suffix == ".png")
@@ -59,10 +72,8 @@ def assert_output_size(figure, output_dir: Path) -> tuple[int, float]:
     assert abs(svg_width - 396.850394) < 0.01, f"SVG width {svg_width}pt"
 
     import scilab_figure
-
-    if scilab_figure.scilab_enabled(None, figure):
-        for path in scilab_figure.scilab_output_paths(output_dir / "check"):
-            assert path.is_file() and path.stat().st_size > 0, path
+    for path in scilab_figure.scilab_output_paths(output_dir / "check"):
+        assert not path.exists(), f"default save_figure wrote Scilab sidecar: {path}"
     return width_px, svg_width
 
 
@@ -199,7 +210,7 @@ def check_multi_column() -> str:
 
 
 def check_schematic_skips_scilab() -> str:
-    """Schematic panels keep the Matplotlib-only default (no Scilab sidecar)."""
+    """Default save_figure skips optional Scilab sidecar for data and schematics."""
     from matplotlib.patches import FancyArrowPatch
 
     figure, axes = create_figure(1, 1, legend_scope="subplot")
@@ -209,16 +220,29 @@ def check_schematic_skips_scilab() -> str:
 
     with tempfile.TemporaryDirectory() as temp_dir:
         base = Path(temp_dir) / "schematic"
-        outputs = save_figure(figure, base)
+        with _cleared_scilab_env():
+            outputs = save_figure(figure, base)
         for path in outputs:
             assert path.is_file() and path.stat().st_size > 0, path
 
         import scilab_figure
 
+        assert not scilab_figure.scilab_enabled(None, figure)
+        assert scilab_figure.scilab_enabled(True, figure)
+        old = os.environ.get("STANDARD_PLOTTING_SCILAB")
+        try:
+            os.environ["STANDARD_PLOTTING_SCILAB"] = "1"
+            assert scilab_figure.scilab_enabled(None, figure)
+        finally:
+            if old is None:
+                os.environ.pop("STANDARD_PLOTTING_SCILAB", None)
+            else:
+                os.environ["STANDARD_PLOTTING_SCILAB"] = old
+
         for path in scilab_figure.scilab_output_paths(base):
-            assert not path.exists(), f"schematic got a Scilab sidecar: {path}"
+            assert not path.exists(), f"default save_figure wrote a Scilab sidecar: {path}"
     plt.close(figure)
-    return "schematic ok: PNG/SVG only, Scilab sidecar skipped"
+    return "Scilab default-off ok: PNG/SVG only; explicit enable still recognized"
 
 
 def main() -> int:

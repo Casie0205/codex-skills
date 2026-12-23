@@ -4,7 +4,8 @@ The public entry point is :func:`export_scilab_figure`.  It translates the
 finished Matplotlib layout with :mod:`scilab_translate`, writes a self-contained
 Scilab driver script plus CSV data into a temporary directory, runs the
 ``WScilex-cli.exe`` of a locally installed Scilab (verified on 2024.1.0 and
-2027.0.0) headlessly, and verifies the generated files:
+2027.0.0) with figure visibility enabled (``visible='on'``), and verifies the
+generated files:
 
 * ``<base>.scilab.svg``  Scilab-rendered vector copy (96 dpi pixel canvas);
 * ``<base>.scilab.png``  Scilab-rendered raster copy;
@@ -110,23 +111,20 @@ def scilab_output_paths(output_base: Path) -> list[Path]:
 
 
 def scilab_enabled(flag: bool | None, figure: Any = None) -> bool:
-    """Resolve the default policy for Scilab sidecar output.
+    """Resolve the policy for the optional Scilab sidecar output.
 
-    ``flag`` True/False wins.  When ``None``, the environment variable
-    ``STANDARD_PLOTTING_SCILAB`` can force ``1``/``0``; otherwise schematic
-    figures (see ``scilab_translate.is_schematic_figure``) keep the sidecar
-    off by default, and data charts produce it whenever an executable is found.
+    Scilab output is off by default.  Only ``flag=True`` or the environment
+    variable ``STANDARD_PLOTTING_SCILAB=1`` (also ``on``/``true``/``yes``)
+    enables it; ``flag=False`` or ``STANDARD_PLOTTING_SCILAB=0`` explicitly
+    disables it.  ``figure`` is accepted for backward compatibility and does
+    not affect the default.
     """
     if flag is not None:
         return bool(flag)
     env = os.environ.get("STANDARD_PLOTTING_SCILAB", "").strip().lower()
-    if env in {"0", "off", "false", "no"}:
-        return False
     if env in {"1", "on", "true", "yes"}:
         return True
-    if figure is not None and is_schematic_figure(figure):
-        return False
-    return scilab_available()
+    return False
 
 
 def _num(value: float) -> str:
@@ -446,9 +444,8 @@ class _ScriptBuilder:
         self.lines.append("mode(0);")
         self.lines.append("__st_status = 0;")
         self.lines.append("try")
-        # Keep the figure invisible: WScilex-cli creates a visible graphics
-        # window for scf(), which can steal focus while the user is typing.
-        self.lines.append("  __st_f = figure('visible', 'off', 'dockable', 'off');")
+        # Show the Scilab figure window when Scilab export is explicitly enabled.
+        self.lines.append("  __st_f = figure('visible', 'on', 'dockable', 'off');")
         self.lines.append("  __st_f.default_axes = 'off';")
         self.lines.append("  delete(__st_f.children);")
         self.lines.append("  __st_f.auto_resize = 'off';")
@@ -522,7 +519,7 @@ class _ScriptBuilder:
 
 
 def _hidden_process_options() -> dict[str, Any]:
-    """Hide the Windows console; the Scilab driver also keeps its figure hidden."""
+    """Hide only the Windows console; the Scilab figure window uses visible='on'."""
     if os.name != "nt":
         return {}
     startupinfo = subprocess.STARTUPINFO()

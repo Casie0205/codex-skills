@@ -1,6 +1,6 @@
 ---
 name: standard-plotting
-description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, SVG/PNG output, and (when Scilab is installed) an interactive Scilab `.scg` copy with matching SVG/PNG renders.
+description: Default skill for all charts and figures unless the user explicitly requests another visual system. Creates stable Matplotlib layouts with fixed width, external legends, no titles, Chinese/English publication fonts, and SVG/PNG output; an interactive Scilab `.scg` sidecar is disabled by default and only produced when explicitly enabled with `scilab=True` or `STANDARD_PLOTTING_SCILAB=1`.
 ---
 
 # Standard Plotting
@@ -41,13 +41,14 @@ separate files.
 5. Attach exactly one legend mode (see below) through `add_shared_legend` or
    `add_subplot_legend`.
 6. Call `save_figure(fig, output_base)`. It fits the left margin to the measured
-   label width and writes one SVG plus one PNG. When Scilab (2024.1.0 or
-   2027.0.0) is installed (`WScilex-cli.exe`), it also writes the interactive
-   Scilab sidecar
-   `<base>.scg` plus `<base>.scilab.svg` and `<base>.scilab.png` for data
-   charts; schematic diagrams keep SVG/PNG only by default (see spec §2/§7).
-   Scilab runs hidden: never create a visible figure window or popup that could
-   steal focus while the user is typing. Its return value stays `[PNG, SVG]`; use
+   label width and writes one SVG plus one PNG. The Scilab sidecar is **off by
+   default**: it is generated only when explicitly enabled with
+   `save_figure(..., scilab=True)` or `STANDARD_PLOTTING_SCILAB=1` (requires
+   Scilab 2024.1.0 or 2027.0.0, `WScilex-cli.exe`; see spec §2/§7). When
+   enabled, it writes `<base>.scg` plus `<base>.scilab.svg` and
+   `<base>.scilab.png`, and the Scilab figure window uses `visible='on'` (only
+   the Windows console is hidden); do not create a separate popup from your
+   plotting script. Its return value stays `[PNG, SVG]`; use
    `scilab_figure.scilab_output_paths(output_base)` for the sidecar paths.
 7. Verify before reporting success (spec §8). Run
    `scripts/check_ylabel_alignment.py` after changing `figure_core.py`, and run
@@ -79,9 +80,10 @@ These never drift, and the detailed form of each lives in
 - Every y-axis label states its unit.
 - Legends sit outside the axes, above the plot, in Chinese by default.
 - Typography follows spec §4: SimSun for Chinese, Times New Roman for Latin.
-- Output is one SVG plus one PNG per figure; with Scilab installed, an
-  interactive `.scg` plus `.scilab.svg` / `.scilab.png` sidecar is also written
-  by the same `save_figure` call.
+- Output is one SVG plus one PNG per figure; the optional interactive Scilab
+  `.scg` plus `.scilab.svg` / `.scilab.png` sidecar is written by the same
+  `save_figure` call only when explicitly enabled (`scilab=True` or
+  `STANDARD_PLOTTING_SCILAB=1`).
 
 ## Resources
 
@@ -93,11 +95,12 @@ These never drift, and the detailed form of each lives in
   margin fitting, and export.
 - `scripts/scilab_translate.py` / `scripts/scilab_figure.py`: translate the
   finished Matplotlib layout into a Scilab figure (2024.1.0 / 2027.0.0) and export the
-  interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar. Environment:
-  `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`) overrides the
-  executable; `STANDARD_PLOTTING_SCILAB=0` disables the sidecar, `=1` requires it.
-  Schematic figures (axis off, arrows/annotations, non-data patches) skip the
-  sidecar by default; pass `scilab=True` to force it.
+  interactive `.scg` and `.scilab.svg` / `.scilab.png` sidecar when explicitly
+  enabled. Scilab output is **off by default**; `save_figure(..., scilab=True)`
+  or `STANDARD_PLOTTING_SCILAB=1` enables it, `scilab=False` or `=0` disables it.
+  Environment: `SCILAB_BIN` (or `SCILAB_EXE` / `STANDARD_PLOTTING_SCILAB_BIN`)
+  overrides the executable. Enabled Scilab figures use `visible='on'` (only the
+  Windows console is hidden).
 - `scripts/plotting_template.py`: runnable template covering both legend modes.
 - `scripts/check_ylabel_alignment.py`: regression check for output width,
   y-label geometry and units, panel letters, legend clearance, margins, and
