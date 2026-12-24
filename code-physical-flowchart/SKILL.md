@@ -40,7 +40,7 @@ Save under the project's documentation directory (for example `D:\Doc\<project>\
 | ① <物理模块> | <物理量、单位、判据及时间/物理含义> | `<path>:<start>-<end>` |
 ```
 
-Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not fall back to Mermaid/Markdown flowcharts unless the user explicitly asks for Mermaid.
+Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Use draw.io, not Mermaid, unless explicitly asked.
 
 ## Workflow
 
@@ -94,7 +94,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not 
 - Rhombus for judgments; solid arrows for main path; `dashed=1` for exceptions, degradation, timeout, or rebuild; label edge conditions concisely.
 - Never put a physical transformation and its judgment gate in the same rhombus: draw the processing step as a process box, then a separate rhombus for the criterion/decision (for example, "低通投影重力提取" box followed by "初始化门限判定" diamond).
 - Every numbered node must be connected and appear in the table; avoid orphan nodes.
-- For multi-phase flows (e.g., initialization vs. steady observation), use separate labeled containers/bands. If a later phase reuses an earlier module (e.g., a rebuild branch re-entering extraction/gate/init), redraw the reused modules inside that later phase with the same number, label and color; do not draw a feedback edge back into the earlier phase container.
+- For multi-phase flows (e.g., initialization vs. steady observation), use separate labeled containers/bands. If a later phase reuses an earlier module (e.g., a rebuild branch re-entering extraction/gate/init), redraw it inside that later phase with the same number and role color; its label may be adapted to the later phase (e.g., 初始姿态建姿 → 观测值重新起种); do not draw a feedback edge back into the earlier phase container.
 
 ## Color Semantics and Version Diff
 
@@ -151,7 +151,6 @@ If a raw constant has no physical equivalent, state the physical gate/state it c
 - Open `.drawio` in draw.io desktop for adjustment; share exported `.svg` for review.
 - Default top-down layout; group layers with containers without covering edges/titles.
 - Do not use Mermaid/Markdown flowcharts or Markmap for this workflow; `.drawio` is the source of truth.
-- Interactive click-to-panel needs are a separate self-contained HTML task; do not mix into `.drawio`.
 
 ## Validation
 
