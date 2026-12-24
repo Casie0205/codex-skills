@@ -48,8 +48,9 @@ TABLE_HEADER_RE = re.compile(
 TABLE_SEP_RE = re.compile(r"^\|\s*:?-{2,}:?\s*\|\s*:?-{2,}:?\s*\|\s*:?-{2,}:?\s*\|\s*$")
 FILL_RE = re.compile(r"fillColor=(#[0-9a-fA-F]{6})")
 TAG_RE = re.compile(r"<[^>]+>")
-ALLOWED_FILLS = {"#dae8fc", "#ffe599"}
+ALLOWED_FILLS = {"#dae8fc", "#ffe599", "#eeeeee"}
 YELLOW_FILL = "#ffe599"
+GRAY_FILL = "#eeeeee"
 CODE_ID_RE = re.compile(
     r"(?:gmb_|gimbal_|eskf_|ulog_|acc_proj|MAX_ACC|MAX_GYRO|D2R\()"
     r"|\.[ch]:\d+"
@@ -135,7 +136,12 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
         if fill not in ALLOWED_FILLS:
             errors.append(
                 f"Node {m.group(1)} (cell {cell.get('id')!r}) uses fillColor={fill or 'missing'}; "
-                f"allowed palette is #dae8fc (blue) or #ffe599 (yellow)."
+                f"allowed palette is #dae8fc (blue), #ffe599 (yellow) or #eeeeee (gray dashed)."
+            )
+        if fill == GRAY_FILL and "dashed=1" not in style:
+            warnings.append(
+                f"Node {m.group(1)} (cell {cell.get('id')!r}) uses gray #eeeeee without dashed=1; "
+                f"gray nodes should distinguish 'existing but newly wired into this flow'."
             )
         if ("？" in text or "?" in text) and "rhombus" not in style:
             warnings.append(f"Node {m.group(1)} (cell {cell.get('id')!r}) asks a question but is not a rhombus.")
@@ -169,6 +175,11 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
     if yellow_nodes and not ("蓝框" in all_text and "黄框" in all_text):
         errors.append(
             "Yellow nodes are used but no visible legend explains both 蓝框 and 黄框 semantics."
+        )
+    gray_nodes = [i for i, m in modules.items() if m["fill"] == GRAY_FILL]
+    if gray_nodes and "灰" not in all_text:
+        errors.append(
+            "Gray nodes are used but no visible legend explains the gray dashed 'existing but newly wired' semantics."
         )
 
     # Edge endpoint integrity
@@ -356,8 +367,9 @@ def main() -> int:
         return 1
     blue = sum(1 for m in modules.values() if m["fill"] == "#dae8fc")
     yellow = sum(1 for m in modules.values() if m["fill"] == YELLOW_FILL)
+    gray = sum(1 for m in modules.values() if m["fill"] == GRAY_FILL)
     print(
-        f"OK: {len(modules)} numbered module(s) (blue={blue}, yellow={yellow}), "
+        f"OK: {len(modules)} numbered module(s) (blue={blue}, yellow={yellow}, gray={gray}), "
         f"{edge_count} edge(s), {checked} anchor range(s) verified; "
         f"drawio={flowchart.name}, details={details.name}."
     )
