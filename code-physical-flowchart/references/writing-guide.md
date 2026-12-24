@@ -83,6 +83,7 @@
 | 普通处理框（蓝） | `rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;` |
 | 判断菱形（蓝） | `rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;` |
 | 修改/新增框（黄） | 同上，换 `fillColor=#ffe599;strokeColor=#d6b656;` |
+| 原有但首次接入流程（灰虚） | 同上，换 `fillColor=#eeeeee;strokeColor=#666666;dashed=1;` |
 | 起始/终止（可选） | `rounded=1;arcSize=50;...` |
 | 连线 | `edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;` |
 
@@ -105,13 +106,15 @@
 | --- | --- | --- | --- |
 | 蓝框 | `#dae8fc` | `#6c8ebf` | 默认物理模块；版本对比图中表示基线原有逻辑（未改动） |
 | 黄框 | `#ffe599` | `#d6b656` | 版本对比图中表示当前版本修改/新增；非对比图默认不用 |
+| 灰虚框 | `#eeeeee` | `#666666` | 基线已有逻辑，但基线版本并未在本流程中使用（例如模式链事件首次成为初始化入口），当前版本新接入本流程 |
 | 中性容器 | `#fbfbfb` | `#9a9a9a` | 仅用于分带/分层框 |
 | 连线 | — | `#4d4d4d` | 主路径实线；异常/降级/重建虚线 |
 
-- **单版本流程图**：正常流程与判断都用蓝框；不要随手用黄框。
+- **单版本流程图**：正常流程与判断都用蓝框；不要随手用黄框或灰虚框。
 - **版本对比图**（当前版本 vs 正式/基线版本）：未改动逻辑蓝框，修改/新增黄框；只在少数模块变化时不要整图涂黄，大部分应保持蓝框。
+- **原有但首次接入本流程的模块不要当普通蓝框**：用灰虚框，并在图例注明“原有逻辑，此前不在本流程（新接入）”；例如正式版本初始化完全不看展开完成判定，该判定虽早已存在，但当前版本才把它作为初始化入口，应画灰虚框而非蓝框。
 - 一个节点只用一个角色色；同一模块内新旧逻辑混用时应拆成两个节点，或在详情表说明边界。
-- 只要出现黄框，图面必须有图例（蓝/黄小色块 + 文字 + 对比的 commit/版本号），例如：`蓝框：正式版本原有逻辑（未改动）；黄框：当前版本修改 / 新增`。
+- 只要出现黄框或灰虚框，图面必须有图例（色块 + 文字 + 对比的 commit/版本号），例如：`蓝框：正式版本原有逻辑（未改动）；黄框：当前版本修改 / 新增；灰虚框：原有逻辑，此前不在本流程（新接入）`。
 - 颜色只是辅助标记：形状（菱形/矩形）和线型（实线/虚线）本身仍要能把逻辑说清。
 
 ## 6. 代码锚点规范
