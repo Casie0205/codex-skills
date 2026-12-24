@@ -157,19 +157,20 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
                 f"keep diagram nodes short and move details to the table."
             )
         if idx in modules:
-            # Reused module redrawn in a later phase/rebuild branch: allow the same
-            # number only when the label and color are identical to the first node.
-            if modules[idx]["label_body"] != label_body:
-                errors.append(
-                    f"Reused node {m.group(1)} (cell {cell.get('id')!r}) has a different label from "
-                    f"cell {modules[idx]['id']!r}; reused modules must keep the same number and label."
-                )
-            elif modules[idx]["fill"] != fill:
+            # Reused module redrawn in a later phase/rebuild branch: keep the same
+            # number and role color; the label may be adapted to the later phase
+            # (for example "初始姿态建姿" -> "观测值重新起种").
+            if modules[idx]["fill"] != fill:
                 errors.append(
                     f"Reused node {m.group(1)} (cell {cell.get('id')!r}) uses a different color from "
                     f"cell {modules[idx]['id']!r}; reused modules must keep the same role color."
                 )
             else:
+                if modules[idx]["label_body"] != label_body:
+                    warnings.append(
+                        f"Reused node {m.group(1)} (cell {cell.get('id')!r}) has an adapted label "
+                        f"for the later phase: {label_body[:24]!r}..."
+                    )
                 reused_count += 1
                 numbered_ids.append(cell.get("id"))
             continue
