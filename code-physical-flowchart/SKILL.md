@@ -116,12 +116,14 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not 
 | --- | --- | --- | --- |
 | Blue | `#dae8fc` | `#6c8ebf` | Default physical module; in version-diff charts, **unchanged** baseline logic |
 | Yellow | `#ffe599` | `#d6b656` | In version-diff charts, **modified/new** logic; use selectively |
+| Gray dashed | `#eeeeee` | `#666666` | Existing baseline logic that previously was **outside this flow** and is newly wired into it by the current version (entry/trigger/context; `dashed=1`) |
 | Neutral container | `#fbfbfb` | `#9a9a9a` | Layer/band framing only |
 | Edge | — | `#4d4d4d` | Main path solid; exceptions/rebuild dashed |
 
-- Single-version chart: use blue for normal process/decision nodes; do not use yellow unless highlighting.
+- Single-version chart: use blue for normal process/decision nodes; do not use yellow or gray dashed unless highlighting.
 - Version-diff chart (current vs official/baseline): unchanged = blue, modified/new = yellow; most nodes stay blue when most logic is unchanged. Color whole nodes with one role; split a mixed module instead of partially coloring.
-- Whenever yellow appears, add a visible legend near the title with blue/yellow swatches and wording plus compared commits/versions (for example `蓝框：正式版本原有逻辑（未改动）；黄框：当前版本修改 / 新增`).
+- If a module existed in the baseline but the baseline flow never used it (for example a mode-chain event that now triggers initialization), do **not** draw it as plain blue: use gray dashed and label it in the legend as "原有逻辑，首次接入本流程".
+- Whenever yellow or gray dashed appears, add a visible legend near the title with swatches and wording plus compared commits/versions (for example `蓝框：正式版本原有逻辑（未改动）；黄框：当前版本修改 / 新增；灰虚框：原有逻辑，此前不在本流程（新接入）`).
 - Shape (box vs rhombus) and line style (solid vs dashed) must carry the logic independently of color.
 
 ## Module Detail Table Rules
