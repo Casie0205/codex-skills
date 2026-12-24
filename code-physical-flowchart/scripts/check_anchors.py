@@ -89,6 +89,8 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
     errors: list[str] = []
     warnings: list[str] = []
     modules: dict[int, dict] = {}
+    numbered_ids: list[str] = []
+    reused_count = 0
     all_ids: set[str] = set()
     edges: list[ET.Element] = []
     texts: list[str] = []
@@ -97,7 +99,7 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
         tree = ET.parse(path)
         root = tree.getroot()
     except ET.ParseError as exc:
-        return [f"Invalid XML in {path.name}: {exc}"], [], {}, 0
+        return [f"Invalid XML in {path.name}: {exc}"], [], {}, 0, 0
 
     diagrams = root.findall(".//diagram")
     if not diagrams:
@@ -127,9 +129,6 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
         if not m:
             continue
         idx = circled_index(m.group(1))
-        if idx in modules:
-            errors.append(f"Duplicate node number {m.group(1)} (cells {modules[idx]['id']!r} and {cell.get('id')!r}).")
-            continue
         style = cell.get("style", "") or ""
         fill_m = FILL_RE.search(style)
         fill = fill_m.group(1).lower() if fill_m else None
@@ -157,7 +156,26 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
                 f"Node {m.group(1)} label is long ({line_count} lines, {len(label_body)} chars); "
                 f"keep diagram nodes short and move details to the table."
             )
-        modules[idx] = dict(id=cell.get("id"), fill=fill, text=text, style=style)
+        if idx in modules:
+            # Reused module redrawn in a later phase/rebuild branch: allow the same
+            # number only when the label and color are identical to the first node.
+            if modules[idx]["label_body"] != label_body:
+                errors.append(
+                    f"Reused node {m.group(1)} (cell {cell.get('id')!r}) has a different label from "
+                    f"cell {modules[idx]['id']!r}; reused modules must keep the same number and label."
+                )
+            elif modules[idx]["fill"] != fill:
+                errors.append(
+                    f"Reused node {m.group(1)} (cell {cell.get('id')!r}) uses a different color from "
+                    f"cell {modules[idx]['id']!r}; reused modules must keep the same role color."
+                )
+            else:
+                reused_count += 1
+                numbered_ids.append(cell.get("id"))
+            continue
+        numbered_ids.append(cell.get("id"))
+        modules[idx] = dict(id=cell.get("id"), fill=fill, text=text, style=style,
+                            label_body=label_body)
 
     if modules:
         nums = sorted(modules)
@@ -211,11 +229,11 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
                 if nxt not in seen:
                     seen.add(nxt)
                     queue.append(nxt)
-        unreachable = [str(i) + m["text"][:2] for i, m in modules.items() if m["id"] not in seen]
+        unreachable = [nid for nid in numbered_ids if nid not in seen]
         if unreachable:
             errors.append(f"Numbered nodes not connected to the flow graph: {unreachable}.")
 
-    return errors, warnings, modules, edge_count
+    return errors, warnings, modules, edge_count, reused_count
 
 
 def validate_details(details: Path, modules: dict[int, dict], repo_root: Path):
@@ -343,7 +361,7 @@ def main() -> int:
         base = stem[:-4] if stem.endswith("_流程图") else stem
         details = flowchart.with_name(base + "_模块详情.md")
 
-    errors, warnings, modules, edge_count = validate_drawio(flowchart, args.min_modules, args.max_modules)
+    errors, warnings, modules, edge_count, reused_count = validate_drawio(flowchart, args.min_modules, args.max_modules)
     d_errors, d_warnings, checked = validate_details(details, modules, repo_root)
     errors += d_errors
     warnings += d_warnings
@@ -370,7 +388,7 @@ def main() -> int:
     gray = sum(1 for m in modules.values() if m["fill"] == GRAY_FILL)
     print(
         f"OK: {len(modules)} numbered module(s) (blue={blue}, yellow={yellow}, gray={gray}), "
-        f"{edge_count} edge(s), {checked} anchor range(s) verified; "
+        f"reused={reused_count}, {edge_count} edge(s), {checked} anchor range(s) verified; "
         f"drawio={flowchart.name}, details={details.name}."
     )
     return 0
