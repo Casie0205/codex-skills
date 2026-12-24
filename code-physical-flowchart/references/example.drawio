@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="example-attitude-init" name="姿态初始化流程（示例）">
+    <mxGraphModel dx="1200" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1020" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="姿态初始化流程（示例）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=1;fontColor=#1f1f1f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="15" width="700" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="蓝框 = 物理模块 / 判据；虚线 = 异常、降级或重建路径" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="700" height="24" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m1" value="① 采集加速度&lt;br&gt;机体系比力 a_b（m/s²）" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="350" y="120" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="② 低通滤波&lt;br&gt;0.5 Hz · 1 kHz 节拍" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="350" y="230" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="③ 平稳判据&lt;br&gt;方差 + 模长" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="360" y="340" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="④ 重力 → 初始姿态&lt;br&gt;q0，yaw = 0" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="350" y="500" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="⑤ 滤波器初值落位&lt;br&gt;状态初值 · 协方差 · 输出同步" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="350" y="610" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="⑥ 对齐确认&lt;br&gt;残差 &lt; 5° × 0.1 s" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="360" y="720" width="260" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="⑦ 输出姿态&lt;br&gt;机头绝对姿态四元数" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="350" y="880" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="h1" value="降级重对齐&lt;br&gt;MISALIGNED" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="720" y="738" width="220" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m1" target="m2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m2" target="m3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="收敛" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m3" target="m4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="未收敛，继续采样" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m3" target="m2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="280" y="390" />
+              <mxPoint x="280" y="262" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="15 s 超时降级" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="m3" target="m4">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="690" y="390" />
+              <mxPoint x="690" y="532" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m4" target="m5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m5" target="m6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="达标 ATTI_ALIGNED" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m6" target="m7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="陀螺饱和" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m6" target="h1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="重新对齐" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=0;entryX=0.8;entryY=0;" edge="1" parent="1" source="h1" target="m6">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="830" y="700" />
+              <mxPoint x="568" y="700" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e11" value="2 s 无融合 / error_flag 重建" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m7" target="m1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="912" />
+              <mxPoint x="40" y="152" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
