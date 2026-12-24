@@ -1,4 +1,4 @@
 interface:
   display_name: "flow - Code Physical Flowchart"
-  short_description: "Physics-first Mermaid flowcharts with module code anchors"
-  default_prompt: "Use $code-physical-flowchart to turn this code module into a vertical physics-first Mermaid flowchart and a module-detail table with code anchors."
+  short_description: "Physics-first draw.io flowcharts with module code anchors"
+  default_prompt: "Use $code-physical-flowchart to turn this code module into a physics-first draw.io (.drawio) flowchart, export SVG, and write a companion module-detail table with code anchors."
