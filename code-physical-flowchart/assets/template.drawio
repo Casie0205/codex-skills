@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" type="device" compressed="false">
+  <diagram id="template-page" name="物理流程图模板">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="800" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;主题&gt;流程（蓝框 = 原有逻辑；黄框 = 修改 / 新增）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=18;fontStyle=1;fontColor=#1f1f1f;" vertex="1" parent="1">
+          <mxGeometry x="40" y="12" width="640" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_bg" value="" style="rounded=1;arcSize=10;html=1;fillColor=#ffffff;strokeColor=#bbbbbb;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="10" width="430" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_blue_sw" value="" style="rounded=1;arcSize=12;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="716" y="26" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_blue_txt" value="蓝框：原有逻辑（未改动）" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="746" y="20" width="170" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_yellow_sw" value="" style="rounded=1;arcSize=12;html=1;fillColor=#ffe599;strokeColor=#d6b656;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="930" y="26" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="legend_yellow_txt" value="黄框：修改 / 新增" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;" vertex="1" parent="1">
+          <mxGeometry x="960" y="20" width="160" height="32" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m1" value="① &lt;物理模块&gt;&lt;br&gt;&lt;关键物理量&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="120" width="240" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="② &lt;修改 / 新增模块&gt;&lt;br&gt;&lt;物理量或判据&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ffe599;strokeColor=#d6b656;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="400" y="120" width="240" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="③ &lt;判据&gt;？&lt;br&gt;&lt;物理阈值&gt;" style="rhombus;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=11;fontColor=#222222;spacing=3;" vertex="1" parent="1">
+          <mxGeometry x="720" y="108" width="200" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="④ &lt;下一物理模块&gt;&lt;br&gt;&lt;输出物理量&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="250" width="220" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="⑤ &lt;输出 / 下一阶段&gt;&lt;br&gt;&lt;输出物理量或可用状态&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+          <mxGeometry x="710" y="370" width="220" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m1" target="m2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m2" target="m3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="达标" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m3" target="m4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3b" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="m4" target="m5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="未达标 / 超时：继续 / 降级 / 重建" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeWidth=1.5;strokeColor=#4d4d4d;dashed=1;labelBackgroundColor=#ffffff;fontFamily=Microsoft YaHei;fontSize=11;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="m5" target="m1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="620" y="402" />
+              <mxPoint x="620" y="216" />
+              <mxPoint x="40" y="216" />
+              <mxPoint x="40" y="152" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <!-- 提醒：编号节点与 `_模块详情.md` 表格行 1:1；节点不写函数名/路径/变量名；阈值与代码锚点写入详情表。 -->
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
