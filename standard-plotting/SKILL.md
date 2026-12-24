@@ -71,6 +71,13 @@ identifies the figure.
   quantities.
 - **Panel dimensions.** Keep the default panel height and margins unless the user
   asks otherwise. They are already in inches; see spec §3.
+- **Color/line-style dual encoding.** Color encodes the scheme/entity (同一方案
+  在所有类别、所有图中使用同一颜色), and line style encodes the data category
+  (观测实线、融合/估计虚线、增益/权重点划线、误差/差值点线). Use
+  `scheme_color()`, `category_linestyle()`, `series_style()` and
+  `legend_handle()` from `figure_core.py`; never assign colors by category or
+  line styles by scheme. A curve shared by all schemes uses `scheme=None`
+  (neutral gray) with its category line style. See spec §4.1.
 
 ## Invariants
 
@@ -83,6 +90,8 @@ These never drift, and the detailed form of each lives in
 - Every y-axis label states its unit.
 - Legends sit outside the axes, above the plot, in Chinese by default.
 - Typography follows spec §4: SimSun for Chinese, Times New Roman for Latin.
+- Series styling follows spec §4.1: color by scheme, line style by category
+  (never the reverse).
 - Output is one SVG plus one PNG per figure; the optional interactive Scilab
   `.scg` sidecar is written by the same `save_figure` call only when explicitly
   enabled (`scilab=True` or `STANDARD_PLOTTING_SCILAB=1`). Scilab re-rendered
@@ -96,7 +105,9 @@ These never drift, and the detailed form of each lives in
 - [references/domain-data-prep.md](references/domain-data-prep.md): how project
   data such as NavPlot output must be converted before plotting.
 - `scripts/figure_core.py`: the only implementation of style, layout, legends,
-  margin fitting, and export.
+  margin fitting, and export, including the §4.1 scheme-color / category-line-style
+  registry (`SCHEME_COLORS`, `CATEGORY_LINESTYLES`, `scheme_color`,
+  `category_linestyle`, `series_style`, `legend_handle`).
 - `scripts/scilab_translate.py` / `scripts/scilab_figure.py`: translate the
   finished Matplotlib layout into a Scilab figure (2024.1.0 / 2027.0.0) and export the
   interactive `.scg` sidecar when explicitly enabled (`.scilab.svg`/`.scilab.png`

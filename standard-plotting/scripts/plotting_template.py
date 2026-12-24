@@ -16,7 +16,10 @@ from figure_core import (
     add_shared_legend,
     add_subplot_legend,
     create_figure,
+    legend_handle,
     save_figure,
+    scheme_color,
+    series_style,
     style_axis,
 )
 
@@ -65,7 +68,7 @@ def draw_with_shared_legend(output_dir: Path) -> list[Path]:
     figure, axes = create_figure(2, legend_scope="figure")
     axes = axes[:, 0]
 
-    entries = [("主天线", "#1f77b4"), ("副天线", "#d95f02")]
+    entries = [("主天线", scheme_color(0)), ("副天线", scheme_color(1))]
     series = [
         [0.9 * np.sin(time_s / 19.0), 0.7 * np.cos(time_s / 23.0)],
         [0.18 * np.sin(time_s / 14.0), 0.13 * np.cos(time_s / 16.0)],
@@ -73,8 +76,8 @@ def draw_with_shared_legend(output_dir: Path) -> list[Path]:
     ylabels = ["位置 (m)", "速度 (m/s)"]
 
     for index, (axis, panel_values) in enumerate(zip(axes, series, strict=True)):
-        for value, (_, color) in zip(panel_values, entries, strict=True):
-            axis.plot(time_s, value, color=color, linewidth=1.2)
+        for scheme_index, value in enumerate(panel_values):
+            axis.plot(time_s, value, **series_style(scheme_index, "fused", linewidth=1.2))
         style_axis(
             axis,
             ylabel=ylabels[index],
@@ -82,9 +85,10 @@ def draw_with_shared_legend(output_dir: Path) -> list[Path]:
             panel_letter=chr(ord("a") + index),
         )
 
+    # 共享图例：颜色=方案、线型=类别；这里示例为融合量（虚线）
     handles = [
-        Line2D([0], [0], color=color, linewidth=1.2, label=label)
-        for label, color in entries
+        legend_handle(index, "fused", label, linewidth=1.2)
+        for index, (label, _color) in enumerate(entries)
     ]
     add_shared_legend(
         figure,

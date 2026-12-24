@@ -36,6 +36,74 @@ LEGEND_GAP_IN = 0.04
 LABEL_GAP_FRAC = 0.012
 WSPACE = 0.30
 
+# ---- 双编码规则：颜色=方案/实体，线型=数据类别 ---------------------------------
+# 同一方案在所有类别、所有图中使用同一颜色；同一类别在所有方案中使用同一线型。
+# 不能反过来按类别分配颜色或按方案分配线型，否则跨图比较会失去可读性。
+SCHEME_COLORS = (
+    "#1f77b4",  # 方案 0（通常为主基线/当前方案）
+    "#e68613",  # 方案 1（通常为对比方案）
+    "#2ca02c",  # 方案 2
+    "#9467bd",  # 方案 3
+    "#d62728",  # 方案 4
+    "#8c564b",  # 方案 5
+)
+NEUTRAL_COLOR = "#4c4c4c"  # 不属于单一方案的共用/中性曲线
+CATEGORY_LINESTYLES = {
+    "obs": "-",       # 观测/原始量
+    "fused": "--",    # 融合/滤波/估计量
+    "weight": "-.",   # 增益/权重 (K, λ)
+    "error": ":",     # 误差/差值
+}
+_CATEGORY_ALIASES = {
+    "observation": "obs", "观测": "obs",
+    "fusion": "fused", "estimate": "fused", "融合": "fused", "估计": "fused",
+    "gain": "weight", "kalman": "weight", "权重": "weight", "增益": "weight",
+    "diff": "error", "residual": "error", "误差": "error", "差值": "error",
+}
+
+
+def scheme_color(scheme: int | None) -> str:
+    """Return the fixed color for a scheme index (``None`` = shared/neutral)."""
+    if scheme is None:
+        return NEUTRAL_COLOR
+    if isinstance(scheme, bool) or not isinstance(scheme, int):
+        raise TypeError("scheme must be an integer index or None (shared/neutral)")
+    return SCHEME_COLORS[scheme % len(SCHEME_COLORS)]
+
+
+def category_linestyle(category: str) -> str:
+    """Return the fixed line style for a data category key or Chinese alias."""
+    key = _CATEGORY_ALIASES.get(category, category)
+    if key not in CATEGORY_LINESTYLES:
+        valid = ", ".join(CATEGORY_LINESTYLES)
+        raise ValueError(f"unknown category {category!r}; expected one of: {valid}")
+    return CATEGORY_LINESTYLES[key]
+
+
+def series_style(
+    scheme: int | None,
+    category: str,
+    *,
+    linewidth: float = 1.0,
+) -> dict:
+    """Combined plot kwargs: color by scheme, line style by data category."""
+    return {
+        "color": scheme_color(scheme),
+        "linestyle": category_linestyle(category),
+        "linewidth": linewidth,
+    }
+
+
+def legend_handle(
+    scheme: int | None,
+    category: str,
+    label: str,
+    *,
+    linewidth: float = 1.0,
+) -> Line2D:
+    """Legend proxy line matching :func:`series_style`."""
+    return Line2D([0], [0], label=label, **series_style(scheme, category, linewidth=linewidth))
+
 
 def configure_style() -> None:
     """Apply the shared publication typography."""
