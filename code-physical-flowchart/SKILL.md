@@ -108,6 +108,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not 
 - Number nodes ①②③… and keep the same order/numbering in the companion table.
 - Keep node text short (module name + one key physical quantity/criterion). Detailed thresholds, formulas, constants, and code locations go in the table.
 - Rhombus for judgments; solid arrows for main path; `dashed=1` for exceptions, degradation, timeout, or rebuild; label edge conditions concisely.
+- Never put a physical transformation and its judgment gate in the same rhombus: draw the processing step as a process box, then a separate rhombus for the criterion/decision (for example, "低通投影重力提取" box followed by "初始化门限判定" diamond).
 - Every numbered node must be connected and appear in the table; avoid orphan nodes.
 
 ## Color Semantics and Version Diff
