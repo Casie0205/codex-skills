@@ -7,22 +7,6 @@ metadata:
 
 # Code Physical Flowchart
 
-## Contents
-
-- [Purpose](#purpose)
-- [Default Output Contract](#default-output-contract)
-- [Workflow](#workflow)
-- [Draw.io Format and Rendering](#drawio-format-and-rendering)
-- [Diagram Rules](#diagram-rules)
-- [Color Semantics and Version Diff](#color-semantics-and-version-diff)
-- [Module Detail Table Rules](#module-detail-table-rules)
-- [Parameter Translation](#parameter-translation)
-- [Code Anchors and Baseline](#code-anchors-and-baseline)
-- [Presentation and Interaction](#presentation-and-interaction)
-- [Validation](#validation)
-- [Completion Response](#completion-response)
-- [Bundled Resources](#bundled-resources)
-
 ## Purpose
 
 Turn one code module, subsystem, or algorithm pipeline into a **physics-first** draw.io pair:
@@ -30,7 +14,7 @@ Turn one code module, subsystem, or algorithm pipeline into a **physics-first** 
 1. An editable draw.io flowchart (`.drawio` plain XML) showing the physical mainline, decision gates, degradation paths, and feedback/rebuild loops.
 2. A companion module-detail table (`_模块详情.md`) explaining each module's physical quantity/criterion with exact `file:line` code anchors.
 
-The diagram answers **what happens physically, in what order, under what condition**; the table carries quantities, thresholds, formulas, and code evidence.
+The diagram shows **what happens physically and under what condition**; the table carries quantities, thresholds, formulas, and code evidence.
 
 ## Default Output Contract
 
@@ -61,7 +45,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not 
 ## Workflow
 
 1. **Scope and baseline.** Identify repo root, entry point, input/output physical quantities or usable state; record `git -C <repo> rev-parse --short HEAD`; for a version-diff flowchart also record the baseline commit and which color means which version.
-2. **Trace real data flow from current source.** Follow the physical signal/state flow, not the call tree; use cengine (`explore_flow`, `trace_callees`, `read_definition`) or precise grep/read. Old documents are hypotheses only — if they conflict with code, follow code and report the discrepancy.
+2. **Trace real data flow from current source.** Follow the physical signal/state flow, not the call tree; use cengine (`explore_flow`, `trace_callees`, `read_definition`) or precise reads. Old documents are hypotheses only — if they conflict with code, follow code and report the discrepancy.
 3. **Collapse wrappers into physical modules.** Drop interrupt routing, getters, logging, copies, buffer plumbing unless they change the physical quantity; merge functions doing one physical transformation. Aim for **5–9 numbered main modules**; include only behavior-changing gates, timeout degradation, saturation fallback, and rebuild/reset loops.
 4. **Build the `.drawio` flowchart.** Give each numbered node a short two-line label: module name + key physical quantity/criterion. Use rhombus for judgments, solid edges for the main path, `dashed=1` for exceptions/degradation/rebuild. Keep function names, paths, variables, detailed thresholds, formulas, and code locations out of node labels (move to the table).
 5. **Write the companion table.** Exactly three columns `模块 | 物理量 / 判据 | 核心代码位置`; state physical meaning first, then criterion/consequence, then repo-relative anchors. Translate code constants into physical quantities, units, or durations.
@@ -110,6 +94,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Do not 
 - Rhombus for judgments; solid arrows for main path; `dashed=1` for exceptions, degradation, timeout, or rebuild; label edge conditions concisely.
 - Never put a physical transformation and its judgment gate in the same rhombus: draw the processing step as a process box, then a separate rhombus for the criterion/decision (for example, "低通投影重力提取" box followed by "初始化门限判定" diamond).
 - Every numbered node must be connected and appear in the table; avoid orphan nodes.
+- For multi-phase flows (e.g., initialization vs. steady observation), use separate labeled containers/bands. If a later phase reuses an earlier module (e.g., a rebuild branch re-entering extraction/gate/init), redraw the reused modules inside that later phase with the same number, label and color; do not draw a feedback edge back into the earlier phase container.
 
 ## Color Semantics and Version Diff
 
@@ -153,7 +138,7 @@ Ask what each number means physically and in human units:
 | EWMA `alpha = 0.02` at 1 kHz | `EWMA α=0.02（约 50 ms 时间常数）` |
 | `tau = 0.72 s` first-order LPF at 200 Hz | `0.72 s 一阶低通（约 0.22 Hz 截止，5 ms 包间隔时 α ≈ 0.0069）` |
 
-If a raw constant has no simple physical equivalent, state the physical gate/state it controls instead.
+If a raw constant has no physical equivalent, state the physical gate/state it controls instead.
 
 ## Code Anchors and Baseline
 
@@ -176,7 +161,7 @@ If a raw constant has no simple physical equivalent, state the physical gate/sta
 - [ ] Palette respected; when yellow appears, legend explains blue/yellow and compared commits are recorded.
 - [ ] Every table row states physical quantity/effect, criterion with physical units/time, and at least one code anchor; raw constants translated.
 - [ ] `python "<skill-root>/scripts/check_anchors.py" "<flowchart.drawio>" --repo-root "<repo>" --export "<flowchart.svg>"` passes.
-- [ ] Exported SVG/PNG inspected for overlaps, clipping, readable routing; baseline commit(s) recorded; stale claims re-checked.
+- [ ] Exported SVG/PNG checked for overlaps/clipping/routing; baseline commits recorded; stale claims re-checked.
 
 ## Completion Response
 
