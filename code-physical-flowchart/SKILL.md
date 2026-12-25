@@ -31,7 +31,7 @@ Save under the project's documentation directory (for example `D:\Doc\<project>\
 ```markdown
 # <主题>模块详情
 
-> 流程图：`<..._流程图.drawio>`；代码基线：`<repo>` @ `<commit>`；对比基线：`<baseline-commit>`（仅版本对比）
+> 流程图：`<..._流程图.drawio>`；代码基线：`<repo>` @ `<commit>`
 
 ## 模块详情
 
@@ -46,7 +46,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Use dra
 
 1. **Scope and baseline.** Identify repo root, entry point, input/output physical quantities or usable state; record `git -C <repo> rev-parse --short HEAD`; for a version-diff flowchart also record the baseline commit and which color means which version.
 2. **Trace real data flow from current source.** Follow the physical signal/state flow, not the call tree; use cengine (`explore_flow`, `trace_callees`, `read_definition`) or precise reads. Old documents are hypotheses only — if they conflict with code, follow code and report the discrepancy.
-3. **Collapse wrappers into physical modules.** Drop interrupt routing, getters, logging, copies, buffer plumbing unless they change the physical quantity; merge functions doing one physical transformation. Aim for **5–9 numbered main modules**; include only behavior-changing gates, timeout degradation, saturation fallback, and rebuild/reset loops.
+3. **Collapse wrappers into physical modules.** Drop interrupt routing, getters, logging, copies, buffer plumbing unless they change the physical quantity; merge functions doing one physical transformation. Aim for **5–9 numbered main modules** (≤12 for multi-phase); include only behavior-changing gates, timeout degradation, saturation fallback, and rebuild/reset loops.
 4. **Build the `.drawio` flowchart.** Give each numbered node a short two-line label: module name + key physical quantity/criterion. Use rhombus for judgments, solid edges for the main path, `dashed=1` for exceptions/degradation/rebuild. Keep function names, paths, variables, detailed thresholds, formulas, and code locations out of node labels (move to the table).
 5. **Write the companion table.** Exactly three columns `模块 | 物理量 / 判据 | 核心代码位置`; state physical meaning first, then criterion/consequence, then repo-relative anchors. Translate code constants into physical quantities, units, or durations.
 6. **Verify and export.** Run `python "<skill-root>/scripts/check_anchors.py" "<flowchart.drawio>" --repo-root "<repo>" --export "<flowchart.svg>"` (`--details` if the companion name differs). Export via `python "<skill-root>/scripts/export_drawio.py" "<flowchart.drawio>" --format svg` or draw.io CLI `-x -f svg -s 1 -o out.svg in.drawio`. Inspect the exported SVG/PNG: no overlapping boxes, clipped labels, or ambiguous crossings. Check cited ranges against current source.
@@ -88,8 +88,8 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Use dra
 
 - Use a flowchart for any process with order, gates, branches, timeout fallback, or loops; do not use radial mind maps for sequential flows.
 - Keep only the physical mainline and behavior-changing branches.
-- Numbered node labels are physical actions/modules (`采集加速度`, `低通滤波`, `平稳判据`, `对齐确认`), never function names, file paths, or variable names. Physical symbols such as `γ` or `λ` are allowed when defined in the table.
-- Number nodes ①②③… and keep the same order/numbering in the companion table.
+- Node labels are physics-first actions/modules (`采集加速度`, `对齐确认`), never function names, paths, or variables; symbols like `γ`/`λ` are allowed when defined in the table.
+- Number **every** process/decision box ①②③… (no unnumbered flow boxes); reused code is redrawn as a box with the same number and role color (number = reuse, no prose needed); keep the same numbering in the table.
 - Keep node text short (module name + one key physical quantity/criterion). Detailed thresholds, formulas, constants, and code locations go in the table.
 - Rhombus for judgments; solid arrows for main path; `dashed=1` for exceptions, degradation, timeout, or rebuild; label edge conditions concisely.
 - Never put a physical transformation and its judgment gate in the same rhombus: draw the processing step as a process box, then a separate rhombus for the criterion/decision (for example, "低通投影重力提取" box followed by "初始化门限判定" diamond).
@@ -150,12 +150,12 @@ If a raw constant has no physical equivalent, state the physical gate/state it c
 
 - Open `.drawio` in draw.io desktop for adjustment; share exported `.svg` for review.
 - Default top-down layout; group layers with containers without covering edges/titles.
-- Do not use Mermaid/Markdown flowcharts or Markmap for this workflow; `.drawio` is the source of truth.
+- `.drawio` is the source of truth.
 
 ## Validation
 
 - [ ] Valid `.drawio` XML with one diagram page; connected numbered nodes; no dangling edge endpoints.
-- [ ] 5–9 numbered main modules, consecutive ①②③…, one-to-one with companion table rows.
+- [ ] 5–12 numbered modules ①②③…, table rows 1:1, no unnumbered flow boxes.
 - [ ] Node labels physics-first: no function names/paths/variables; decisions are rhombus; exception/degradation/rebuild edges dashed.
 - [ ] Palette respected; when yellow appears, legend explains blue/yellow and compared commits are recorded.
 - [ ] Every table row states physical quantity/effect, criterion with physical units/time, and at least one code anchor; raw constants translated.
