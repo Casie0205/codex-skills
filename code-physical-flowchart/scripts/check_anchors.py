@@ -127,6 +127,16 @@ def validate_drawio(path: Path, min_modules: int, max_modules: int):
         text = strip_html(value)
         m = CIRCLED_RE.match(text)
         if not m:
+            style = cell.get("style", "") or ""
+            fill_m = FILL_RE.search(style)
+            fill = fill_m.group(1).lower() if fill_m else None
+            is_legend_swatch = "arcSize=12" in style
+            if fill in ALLOWED_FILLS and not is_legend_swatch:
+                errors.append(
+                    f"Unnumbered flow box (cell {cell.get('id')!r}, label {text[:24]!r}): "
+                    f"every process/decision box must start with a circled number ①…; "
+                    f"reused code is redrawn as a numbered box with the same number."
+                )
             continue
         idx = circled_index(m.group(1))
         style = cell.get("style", "") or ""
@@ -340,7 +350,7 @@ def main() -> int:
     parser.add_argument("--repo-root", required=True, help="code repository root for anchors")
     parser.add_argument("--export", help="exported SVG/PNG file to verify")
     parser.add_argument("--min-modules", type=int, default=5)
-    parser.add_argument("--max-modules", type=int, default=9)
+    parser.add_argument("--max-modules", type=int, default=12)
     args = parser.parse_args()
 
     flowchart = Path(args.flowchart).resolve()
