@@ -33,7 +33,7 @@
         <mxCell id="m7" value="⑦ 输出姿态&lt;br&gt;机头绝对姿态四元数" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="350" y="880" width="280" height="64" as="geometry" />
         </mxCell>
-        <mxCell id="h1" value="降级重对齐&lt;br&gt;MISALIGNED" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
+        <mxCell id="h1" value="⑧ 降级重对齐&lt;br&gt;MISALIGNED" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;fontFamily=Microsoft YaHei;fontSize=12;fontColor=#222222;spacing=5;" vertex="1" parent="1">
           <mxGeometry x="720" y="738" width="220" height="64" as="geometry" />
         </mxCell>
 
