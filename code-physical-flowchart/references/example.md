@@ -15,6 +15,7 @@
 | ⑤ 滤波器初值落位 | 清初始化期陀螺增量；`nom_sta` / `nom_output` 同写 q0；`n_bg = 0`、误差态清零；初始化 `P/Qi/V` 与环缓；置 `MISALIGNED` | `User/vlib/gimbal_atti.c:354-361`, `:303-326`；`User/vlib/gimbal_eskf.c:296-389` |
 | ⑥ 对齐确认 | 1 kHz 四阶段轮转（等效 200 Hz）；叉积残差 < 5° 保持 0.1 s → `ATTI_ALIGNED`；陀螺饱和 → `MISALIGNED`（姿态方差 × 10） | `User/vlib/gimbal_eskf.c:1072-1209`, `:628-698`, `:598-622` |
 | ⑦ 输出初始姿态 | `nom_output.n_q` + ZXY 欧拉角；5 kHz 陀螺递推 + 200 Hz 融合回灌；`fusion_health` 可用标志；2 s 无融合 / error 重建 | `User/vlib/gimbal_eskf.c:363-364`, `:1041-1048`；`User/vlib/gimbal_atti.c:389-397`, `:635-638`, `:268-271` |
+| ⑧ 降级重对齐 | 陀螺单轴 > ±2000 dps 超量程饱和 → 强制 `MISALIGNED`、姿态方差 ×10，等待重新对齐 | `User/vlib/gimbal_eskf.c:598-622` |
 
 ## 写作要点（示例说明）
 
