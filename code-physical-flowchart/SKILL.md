@@ -46,7 +46,7 @@ Keep numbered nodes (`①②③…`) aligned one-to-one with table rows. Use dra
 
 1. **Scope and baseline.** Identify repo root, entry point, input/output physical quantities or usable state; record `git -C <repo> rev-parse --short HEAD`; for a version-diff flowchart also record the baseline commit and which color means which version.
 2. **Trace real data flow from current source.** Follow the physical signal/state flow, not the call tree; use cengine (`explore_flow`, `trace_callees`, `read_definition`) or precise reads. Old documents are hypotheses only — if they conflict with code, follow code and report the discrepancy.
-3. **Collapse wrappers into physical modules.** Drop interrupt routing, getters, logging, copies, buffer plumbing unless they change the physical quantity; merge functions doing one physical transformation. Aim for **5–9 numbered main modules** (≤12 for multi-phase); include only behavior-changing gates, timeout degradation, saturation fallback, and rebuild/reset loops.
+3. **Collapse wrappers into physical modules.** Drop interrupt routing, getters, logging, copies, buffer plumbing unless they change the physical quantity; merge functions doing one physical transformation. Aim for **5–9 numbered main modules** (≤14 for multi-phase); include only behavior-changing gates, timeout degradation, saturation fallback, and rebuild/reset loops.
 4. **Build the `.drawio` flowchart.** Give each numbered node a short two-line label: module name + key physical quantity/criterion. Use rhombus for judgments, solid edges for the main path, `dashed=1` for exceptions/degradation/rebuild. Keep function names, paths, variables, detailed thresholds, formulas, and code locations out of node labels (move to the table).
 5. **Write the companion table.** Exactly three columns `模块 | 物理量 / 判据 | 核心代码位置`; state physical meaning first, then criterion/consequence, then repo-relative anchors. Translate code constants into physical quantities, units, or durations.
 6. **Verify and export.** Run `python "<skill-root>/scripts/check_anchors.py" "<flowchart.drawio>" --repo-root "<repo>" --export "<flowchart.svg>"` (`--details` if needed); export with `scripts/export_drawio.py` or draw.io CLI (`-x -f svg -s 1 -o out.svg in.drawio`). Inspect the SVG/PNG for overlaps/clipping/crossings; check cited ranges against current source.
@@ -155,7 +155,7 @@ If a raw constant has no physical equivalent, state the physical gate/state it c
 ## Validation
 
 - [ ] Valid `.drawio` XML with one diagram page; connected numbered nodes; no dangling edge endpoints.
-- [ ] 5–12 numbered modules ①②③…, table rows 1:1, no unnumbered flow boxes.
+- [ ] 5–14 numbered modules ①②③…, table rows 1:1, no unnumbered flow boxes.
 - [ ] Node labels physics-first: no function names/paths/variables; decisions are rhombus; exception/degradation/rebuild edges dashed.
 - [ ] Palette respected; when yellow appears, legend explains blue/yellow and compared commits are recorded.
 - [ ] Every table row states physical quantity/effect, criterion with physical units/time, and at least one code anchor; raw constants translated.
