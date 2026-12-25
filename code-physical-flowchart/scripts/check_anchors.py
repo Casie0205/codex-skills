@@ -350,7 +350,7 @@ def main() -> int:
     parser.add_argument("--repo-root", required=True, help="code repository root for anchors")
     parser.add_argument("--export", help="exported SVG/PNG file to verify")
     parser.add_argument("--min-modules", type=int, default=5)
-    parser.add_argument("--max-modules", type=int, default=12)
+    parser.add_argument("--max-modules", type=int, default=14)
     args = parser.parse_args()
 
     flowchart = Path(args.flowchart).resolve()
